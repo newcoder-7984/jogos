@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Snakinho">
+  <meta name="theme-color" content="#0d0d2b">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icon.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icon.png">
+  <link rel="icon" type="image/png" sizes="1024x1024" href="icon.png">
+  <title>Snakinho</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none; -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      height: 100dvh;
+      background: #0d0d2b;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: -apple-system, sans-serif;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* ── Score bar ── */
+    #bar {
+      flex-shrink: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 18px;
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    #bar span { font-size: 15px; font-weight: 600; color: #ffd700; }
+    #bar .title { color: #fff; font-size: 14px; }
+    #bar .best  { color: #94a3b8; font-size: 14px; }
+
+    /* ── Game area — takes all remaining height ── */
+    #game-area {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    /* ── Canvas wrapper ── */
+    #wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.12);
+      box-shadow: 0 0 30px rgba(0,255,136,0.18);
+      flex-shrink: 0;
+    }
+    canvas { display: block; background: #0a1628; }
+
+    /* ── Overlay screens ── */
+    .screen {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 14px;
+      background: rgba(4,8,24,0.94);
+      border-radius: 12px;
+      padding: 20px; text-align: center;
+      z-index: 10;
+    }
+    .screen.off { display: none; }
+
+    .s-icon  { font-size: 44px; animation: wg 1s infinite alternate; }
+    @keyframes wg {
+      from { transform: rotate(-7deg) scale(1);   }
+      to   { transform: rotate(7deg)  scale(1.08); }
+    }
+    .s-title { font-size: 26px; font-weight: 700; color: #fff; }
+    .s-sub   { font-size: 13px; color: #94a3b8; line-height: 1.5; max-width: 220px; }
+    .s-pts   { font-size: 46px; font-weight: 700; color: #ffd700; }
+    .s-msg   { font-size: 14px; color: #94a3b8; max-width: 220px; line-height: 1.5; }
+
+    .btn-go {
+      background: #00c896;
+      color: #fff; border: none; border-radius: 50px;
+      padding: 15px 40px; font-size: 20px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      min-width: 160px; min-height: 52px;
+    }
+    .btn-go:active { opacity: 0.8; transform: scale(0.95); }
+
+    /* ── D-pad ── */
+    #dpad {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 62px);
+      grid-template-rows: repeat(2, 62px);
+      gap: 8px;
+      padding: 8px 0 10px;
+    }
+    .dk {
+      background: rgba(255,255,255,0.09);
+      border: 1.5px solid rgba(255,255,255,0.16);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; cursor: pointer;
+      min-width: 62px; min-height: 62px;
+    }
+    .dk:active { background: rgba(255,255,255,0.28); transform: scale(0.88); }
+    #dU { grid-column: 2; grid-row: 1; }
+    #dL { grid-column: 1; grid-row: 2; }
+    #dD { grid-column: 2; grid-row: 2; }
+    #dR { grid-column: 3; grid-row: 2; }
+  </style>
+</head>
+<body>
+
+<div id="bar">
+  <span id="sc">⭐ 0</span>
+  <span class="title">🐍 Snakinho</span>
+  <span class="best" id="bs">🏆 0</span>
+</div>
+
+<div id="game-area">
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+
+    <div class="screen" id="ss">
+      <div class="s-icon">🐍</div>
+      <div class="s-title">Snakinho!</div>
+      <div class="s-sub">Come a comida e cresça!<br>Não bata nas paredes!</div>
+      <button class="btn-go" id="btnS">▶ Jogar!</button>
+    </div>
+
+    <div class="screen off" id="os">
+      <div class="s-icon" id="oe">😮</div>
+      <div class="s-pts" id="fp">0</div>
+      <div class="s-msg" id="om"></div>
+      <button class="btn-go" id="btnR">↺ De Novo!</button>
+    </div>
+  </div>
+</div>
+
+<div id="dpad">
+  <div class="dk" id="dU">▲</div>
+  <div class="dk" id="dL">◀</div>
+  <div class="dk" id="dD">▼</div>
+  <div class="dk" id="dR">▶</div>
+</div>
+
+<script>
+const GRID = 15;
+const FCOLS = ['#ff4757','#ffa502','#2ed573','#1e90ff','#ff6b81','#eccc68','#a29bfe','#fd79a8','#00cec9','#e17055'];
+const RBOWS = ['#a855f7','#7c3aed','#4f46e5','#2563eb','#0891b2','#059669','#16a34a','#00ff88'];
+const MSGS  = ['Você arrasou! Tente de novo!','Quase lá! Mais uma vez!','Não desiste — você consegue!','Que cobra boa você vai ser!','Boa tentativa! De novo?'];
+
+const cv  = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let SZ, CELL;
+let sn, dr, ndr, food, fc, score, best, running, aCtx;
+let tx0, ty0;
+
+best = +(localStorage.getItem('sn_best') || 0);
+document.getElementById('bs').textContent = '🏆 ' + best;
+
+function resize() {
+  const area = document.getElementById('game-area');
+  const r    = area.getBoundingClientRect();
+  let s = Math.min(r.width - 12, r.height - 12, 480);
+  s = Math.floor(s / GRID) * GRID;
+  SZ = Math.max(s, GRID * 10);
+  CELL = SZ / GRID;
+  cv.width = cv.height = SZ;
+  const wrap = document.getElementById('wrap');
+  wrap.style.width = wrap.style.height = SZ + 'px';
+}
+
+function rr(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+function arc(x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+
+function draw(ts) {
+  ctx.fillStyle = '#0a1628';
+  ctx.fillRect(0, 0, SZ, SZ);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let x=0;x<GRID;x++) for (let y=0;y<GRID;y++) arc(x*CELL+CELL/2, y*CELL+CELL/2, 1.1);
+
+  if (!food || !sn) return;
+
+  const p  = 0.82 + Math.sin(ts/240)*0.18;
+  const fx = food.x*CELL+CELL/2, fy = food.y*CELL+CELL/2, fr = CELL*0.33*p;
+  ctx.save();
+  ctx.shadowBlur=16; ctx.shadowColor=fc; ctx.fillStyle=fc;
+  arc(fx, fy, fr);
+  ctx.shadowBlur=0; ctx.globalAlpha=0.55; ctx.fillStyle='white';
+  arc(fx-fr*.28, fy-fr*.28, fr*.36);
+  ctx.restore();
+
+  for (let i=sn.length-1;i>=1;i--) {
+    const s=sn[i], t=1-i/Math.max(sn.length-1,1);
+    ctx.save();
+    ctx.fillStyle = RBOWS[Math.min(Math.floor(t*(RBOWS.length-1)), RBOWS.length-1)];
+    rr(s.x*CELL+3,s.y*CELL+3,CELL-6,CELL-6,CELL*.3); ctx.fill();
+    ctx.restore();
+  }
+
+  const h=sn[0];
+  ctx.save();
+  ctx.fillStyle='#00ff88'; ctx.shadowBlur=14; ctx.shadowColor='#00ff88';
+  rr(h.x*CELL+1,h.y*CELL+1,CELL-2,CELL-2,CELL*.35); ctx.fill();
+  ctx.restore();
+
+  const ez=CELL*.1; let e1x,e1y,e2x,e2y;
+  if      (dr.x===1)  {e1x=h.x*CELL+CELL*.72;e1y=h.y*CELL+CELL*.3; e2x=e1x;e2y=h.y*CELL+CELL*.7;}
+  else if (dr.x===-1) {e1x=h.x*CELL+CELL*.28;e1y=h.y*CELL+CELL*.3; e2x=e1x;e2y=h.y*CELL+CELL*.7;}
+  else if (dr.y===-1) {e1x=h.x*CELL+CELL*.3; e1y=h.y*CELL+CELL*.28;e2x=h.x*CELL+CELL*.7;e2y=e1y;}
+  else                {e1x=h.x*CELL+CELL*.3; e1y=h.y*CELL+CELL*.72;e2x=h.x*CELL+CELL*.7;e2y=e1y;}
+  ctx.fillStyle='#0a1628'; arc(e1x,e1y,ez); arc(e2x,e2y,ez);
+  ctx.fillStyle='white';   arc(e1x+ez*.4,e1y-ez*.4,ez*.4); arc(e2x+ez*.4,e2y-ez*.4,ez*.4);
+}
+
+let lastStep=0, stepMs=300;
+function loop(ts) {
+  if (running && ts-lastStep >= stepMs) { step(); lastStep=ts; }
+  draw(ts);
+  requestAnimationFrame(loop);
+}
+
+function placeFood() {
+  let p;
+  do { p={x:Math.floor(Math.random()*GRID),y:Math.floor(Math.random()*GRID)}; }
+  while (sn.some(s=>s.x===p.x&&s.y===p.y));
+  food=p; fc=FCOLS[Math.floor(Math.random()*FCOLS.length)];
+}
+
+function step() {
+  dr = {...ndr};
+  const nh = {x:sn[0].x+dr.x, y:sn[0].y+dr.y};
+  if (nh.x<0||nh.x>=GRID||nh.y<0||nh.y>=GRID||sn.some(s=>s.x===nh.x&&s.y===nh.y)) {
+    endG(); return;
+  }
+  sn.unshift(nh);
+  if (nh.x===food.x && nh.y===food.y) {
+    score++; best=Math.max(score,best);
+    localStorage.setItem('sn_best', best);
+    document.getElementById('sc').textContent='⭐ '+score;
+    document.getElementById('bs').textContent='🏆 '+best;
+    placeFood();
+    stepMs = Math.max(120, 300-score*10);
+    beep(523,1047,'sine',0.15);
+  } else sn.pop();
+}
+
+function startG() {
+  if (!aCtx) try { aCtx=new(window.AudioContext||window.webkitAudioContext)(); } catch(e){}
+  resize();
+  const m=Math.floor(GRID/2);
+  sn=[{x:m,y:m},{x:m-1,y:m},{x:m-2,y:m}];
+  dr={x:1,y:0}; ndr={x:1,y:0};
+  score=0; stepMs=300; lastStep=0;
+  document.getElementById('sc').textContent='⭐ 0';
+  placeFood();
+  document.getElementById('ss').classList.add('off');
+  document.getElementById('os').classList.add('off');
+  running=true;
+}
+
+function endG() {
+  running=false;
+  beep(300,70,'sawtooth',0.38);
+  document.getElementById('fp').textContent = score+' ponto'+(score===1?'':'s');
+  document.getElementById('om').textContent = MSGS[Math.floor(Math.random()*MSGS.length)];
+  document.getElementById('oe').textContent = score>=10?'🏆':'😮';
+  document.getElementById('os').classList.remove('off');
+}
+
+function beep(f1,f2,t,d) {
+  if (!aCtx) return;
+  try {
+    const o=aCtx.createOscillator(), g=aCtx.createGain();
+    o.connect(g); g.connect(aCtx.destination);
+    o.type=t;
+    o.frequency.setValueAtTime(f1,aCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(f2,aCtx.currentTime+d);
+    g.gain.setValueAtTime(0.2,aCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,aCtx.currentTime+d);
+    o.start(); o.stop(aCtx.currentTime+d);
+  } catch(e) {}
+}
+
+function setDir(dx,dy) {
+  if (!running) return;
+  if (dx===-dr.x&&dy===0) return;
+  if (dy===-dr.y&&dx===0) return;
+  ndr={x:dx,y:dy};
+}
+
+function dkey(id,dx,dy) {
+  const el=document.getElementById(id);
+  el.addEventListener('touchstart',e=>{e.preventDefault();setDir(dx,dy);},{passive:false});
+  el.addEventListener('mousedown',()=>setDir(dx,dy));
+}
+dkey('dU',0,-1); dkey('dD',0,1); dkey('dL',-1,0); dkey('dR',1,0);
+
+document.addEventListener('keydown',e=>{
+  switch(e.key){
+    case'ArrowUp':   case'w': setDir(0,-1); e.preventDefault(); break;
+    case'ArrowDown': case's': setDir(0, 1); e.preventDefault(); break;
+    case'ArrowLeft': case'a': setDir(-1,0); e.preventDefault(); break;
+    case'ArrowRight':case'd': setDir(1, 0); e.preventDefault(); break;
+  }
+});
+
+cv.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;},{passive:true});
+cv.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx0, dy=e.changedTouches[0].clientY-ty0;
+  if (Math.abs(dx)<12&&Math.abs(dy)<12) return;
+  if (Math.abs(dx)>Math.abs(dy)) setDir(dx>0?1:-1,0); else setDir(0,dy>0?1:-1);
+},{passive:true});
+
+document.getElementById('btnS').addEventListener('click', startG);
+document.getElementById('btnR').addEventListener('click', startG);
+
+window.addEventListener('resize', resize);
+
+requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+    resize();
+    sn=null; dr={x:1,y:0}; ndr={x:1,y:0}; food=null; running=false;
+    requestAnimationFrame(loop);
+  });
+});
+</script>
+</body>
+</html>

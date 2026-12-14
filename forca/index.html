@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#F5D5A8" />
+<title>Jogo da Forca</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+  :root {
+    --bg: #F5D5A8;
+    --bg-soft: #FBE8CC;
+    --wood: #A97140;
+    --wood-dark: #7A4A24;
+    --char: #2E3548;
+    --blue: #4B9EDD;
+    --green: #7CB342;
+    --orange: #F5A623;
+    --yellow: #F5C842;
+    --red: #E85D5D;
+    --purple: #9C6ADE;
+    --cloud: #C5DEEA;
+    --cloud-dark: #94BED2;
+    --panel: #FFFDF7;
+    --shadow: 0 4px 0 rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Nunito", "Comic Sans MS", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--char);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  body {
+    background: radial-gradient(ellipse at top, var(--bg-soft) 0%, var(--bg) 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #app {
+    width: 100%;
+    max-width: 820px;
+    height: 100%;
+    max-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ---------- TELA MENU ---------- */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: fadeIn 0.4s ease;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen.hidden { display: none; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .menu-content {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 20px 8px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 22px;
+    line-height: 0.9;
+    z-index: 1;
+    position: relative;
+  }
+  .logo .title {
+    font-size: clamp(30px, 8vw, 52px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .logo .title span:nth-child(1) { color: var(--blue); }
+  .logo .title span:nth-child(2) { color: var(--green); }
+  .logo .title span:nth-child(3) { color: var(--orange); }
+  .logo .subtitle {
+    margin-top: 8px;
+    font-size: clamp(13px, 3.2vw, 17px);
+    color: var(--wood-dark);
+    font-weight: 700;
+  }
+
+  .floating-letters {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .floating-letters span {
+    position: absolute;
+    font-weight: 900;
+    font-size: clamp(22px, 5.2vw, 34px);
+    opacity: 0.75;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50% { transform: translateY(-10px) rotate(6deg); }
+  }
+
+  .menu-panel {
+    background: var(--panel);
+    border-radius: 24px;
+    padding: 20px 18px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: var(--shadow), 0 12px 28px rgba(122, 74, 36, 0.15);
+    border: 3px solid var(--wood);
+    z-index: 1;
+  }
+  .menu-panel h2 {
+    margin: 0 0 14px;
+    text-align: center;
+    color: var(--wood-dark);
+    font-size: 20px;
+  }
+  .level-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .level-btn {
+    border: none;
+    border-radius: 16px;
+    padding: 16px 12px;
+    font-size: 17px;
+    font-weight: 800;
+    color: white;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+    font-family: inherit;
+  }
+  .level-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+  .level-btn.lvl-1 { background: var(--green); }
+  .level-btn.lvl-2 { background: var(--blue); }
+  .level-btn.lvl-3 { background: var(--orange); }
+  .level-btn.lvl-4 { background: var(--red); }
+  .level-btn small {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+
+  /* Grade de temas */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .theme-btn {
+    border: 2.5px solid var(--wood);
+    background: var(--panel);
+    color: var(--wood-dark);
+    border-radius: 14px;
+    padding: 10px 6px 8px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    transition: transform 0.08s ease;
+  }
+  .theme-btn .theme-emoji {
+    font-size: 22px;
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+  .theme-btn small {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+  .theme-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+  .theme-btn.full { grid-column: 1 / -1; flex-direction: row; gap: 10px; padding: 12px; }
+  .theme-btn.full .theme-emoji { margin-bottom: 0; font-size: 24px; }
+  .theme-btn.full small { margin-top: 0; margin-left: 6px; }
+  .theme-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .back-link {
+    display: block;
+    margin: 14px auto 0;
+    background: none;
+    border: none;
+    color: var(--wood-dark);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 8px 12px;
+  }
+  .back-link:active { opacity: 0.6; }
+
+  /* ---------- TELA JOGO ---------- */
+  #game {
+    padding: 10px 12px 8px;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  .screen.hidden { display: none !important; }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .icon-btn {
+    background: var(--panel);
+    border: 2.5px solid var(--wood);
+    color: var(--wood-dark);
+    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+  }
+  .icon-btn:active { transform: translateY(2px); }
+  .level-badge {
+    background: var(--wood);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    box-shadow: var(--shadow);
+    max-width: 60vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lives {
+    background: var(--panel);
+    border: 2.5px solid var(--wood);
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--wood-dark);
+    box-shadow: var(--shadow);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stage {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, transparent 0%, rgba(255,253,247,0.5) 100%);
+    border-radius: 20px;
+    padding: 6px;
+    min-height: 220px;
+    position: relative;
+    overflow: hidden;
+  }
+  #scene {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .word-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 4px;
+  }
+  .letter-slot {
+    width: clamp(24px, 6.5vw, 38px);
+    height: clamp(32px, 8.5vw, 48px);
+    border-bottom: 4px solid var(--wood-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(20px, 5.5vw, 30px);
+    font-weight: 900;
+    color: var(--char);
+    text-transform: uppercase;
+  }
+  .letter-slot.space {
+    border-bottom: none;
+    width: 12px;
+  }
+  .letter-slot.revealed {
+    animation: pop 0.3s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.6); opacity: 0.2; }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .keyboard {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+    padding: 4px 2px 6px;
+  }
+  .key {
+    aspect-ratio: 1 / 1.15;
+    border: none;
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--char);
+    font-size: clamp(14px, 3.8vw, 20px);
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--wood), 0 4px 6px rgba(0,0,0,0.08);
+    font-family: inherit;
+    transition: transform 0.08s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .key:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood); }
+  .key.correct {
+    background: var(--green);
+    color: white;
+    box-shadow: 0 3px 0 #5A8A2B;
+  }
+  .key.wrong {
+    background: var(--red);
+    color: white;
+    box-shadow: 0 3px 0 #B04747;
+    opacity: 0.85;
+  }
+  .key:disabled { cursor: default; }
+
+  /* ---------- OVERLAY VITÓRIA / DERROTA ---------- */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(46, 53, 72, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 20;
+    animation: fadeIn 0.3s ease;
+  }
+  .overlay.hidden { display: none; }
+  .overlay-card {
+    background: var(--panel);
+    border-radius: 24px;
+    padding: 24px 20px;
+    text-align: center;
+    max-width: 340px;
+    width: 100%;
+    border: 4px solid var(--wood);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    animation: bounceIn 0.5s ease;
+  }
+  @keyframes bounceIn {
+    0% { transform: scale(0.6); opacity: 0; }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .overlay-card h2 {
+    margin: 6px 0 10px;
+    font-size: 30px;
+    font-weight: 900;
+  }
+  .overlay-card h2.win { color: var(--green); }
+  .overlay-card h2.lose { color: var(--red); }
+  .overlay-card p {
+    margin: 6px 0 16px;
+    font-size: 16px;
+    color: var(--wood-dark);
+    font-weight: 600;
+  }
+  .overlay-card .word {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--char);
+    letter-spacing: 2px;
+    margin: 4px 0 16px;
+    text-transform: uppercase;
+  }
+  .overlay-card .emoji { font-size: 54px; line-height: 1; }
+  .overlay-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 800;
+    color: white;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    font-family: inherit;
+  }
+  .btn:active { transform: translateY(2px); }
+  .btn.primary { background: var(--green); }
+  .btn.secondary { background: var(--blue); }
+
+  /* Rain */
+  .rain-drop {
+    position: absolute;
+    width: 3px;
+    height: 14px;
+    background: linear-gradient(to bottom, transparent, var(--blue));
+    border-radius: 2px;
+    animation: rainFall linear infinite;
+    pointer-events: none;
+  }
+  @keyframes rainFall {
+    from { transform: translateY(-20px); opacity: 0.9; }
+    to { transform: translateY(240px); opacity: 0; }
+  }
+
+  /* Landscape iPad tweaks */
+  @media (min-width: 700px) and (min-height: 500px) {
+    .keyboard { grid-template-columns: repeat(13, 1fr); }
+    .key { font-size: 22px; }
+    .letter-slot { width: 42px; height: 54px; font-size: 30px; }
+  }
+  @media (max-height: 620px) {
+    .keyboard { grid-template-columns: repeat(13, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ============ MENU ============ -->
+  <div id="menu" class="screen">
+    <div class="menu-content">
+      <div class="floating-letters" aria-hidden="true">
+        <span style="top:6%; left:2%; color: var(--blue); animation-delay:0s">A</span>
+        <span style="top:2%; right:4%; color: var(--orange); animation-delay:1s">E</span>
+        <span style="bottom:2%; left:6%; color: var(--red); animation-delay:2s">S</span>
+        <span style="bottom:6%; right:2%; color: var(--yellow); animation-delay:1.5s">L</span>
+        <span style="top:38%; left:-2px; color: var(--green); animation-delay:0.7s">B</span>
+        <span style="top:34%; right:-2px; color: var(--purple); animation-delay:2.3s">O</span>
+      </div>
+
+      <div class="logo">
+        <div class="title">
+          <span>JOGO</span> <span>DA</span> <span>FORCA</span>
+        </div>
+        <div class="subtitle">Descubra a palavra secreta!</div>
+      </div>
+
+      <div class="menu-panel">
+        <h2>Escolha o nível</h2>
+        <div class="level-grid">
+          <button class="level-btn lvl-1" data-level="1">Iniciante<small>3 a 4 letras</small></button>
+          <button class="level-btn lvl-2" data-level="2">Intermediário<small>5 a 6 letras</small></button>
+          <button class="level-btn lvl-3" data-level="3">Avançado<small>7 a 9 letras</small></button>
+          <button class="level-btn lvl-4" data-level="4">Impossível<small>Palavras difíceis</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TEMAS ============ -->
+  <div id="themes" class="screen hidden">
+    <div class="menu-content">
+      <div class="floating-letters" aria-hidden="true">
+        <span style="top:6%; left:2%; color: var(--green); animation-delay:0.3s">A</span>
+        <span style="top:2%; right:4%; color: var(--red); animation-delay:1.2s">B</span>
+        <span style="bottom:2%; left:6%; color: var(--orange); animation-delay:2.1s">C</span>
+        <span style="bottom:6%; right:2%; color: var(--blue); animation-delay:1.7s">D</span>
+      </div>
+
+      <div class="logo">
+        <div class="title">
+          <span>ESCOLHA</span> <span>UM</span> <span>TEMA</span>
+        </div>
+        <div class="subtitle" id="theme-subtitle">Nível: Iniciante</div>
+      </div>
+
+      <div class="menu-panel">
+        <div class="theme-grid" id="theme-grid"></div>
+        <button class="back-link" id="theme-back">← Trocar nível</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ GAME ============ -->
+  <div id="game" class="screen hidden">
+    <div class="topbar">
+      <button class="icon-btn" id="back-btn" aria-label="Voltar">←</button>
+      <div class="level-badge" id="level-label">Iniciante</div>
+      <div class="lives" id="lives-badge">❤️ <span id="lives-count">6</span></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <svg id="scene" viewBox="0 -100 300 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+        <!-- Chão -->
+        <ellipse cx="150" cy="250" rx="140" ry="7" fill="#D9B889" opacity="0.55"/>
+
+        <!-- Forca alongada verticalmente (poste mais alto, viga bem no topo) -->
+        <g id="frame">
+          <!-- Base -->
+          <rect x="12" y="236" width="104" height="14" rx="3" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="2.5"/>
+          <!-- Poste vertical alto -->
+          <rect x="48" y="-80" width="20" height="316" rx="3" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="2.5"/>
+          <!-- Viga horizontal no topo (termina em x=154, acima do boneco) -->
+          <rect x="40" y="-98" width="114" height="18" rx="3" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="2.5"/>
+          <!-- Detalhes de madeira -->
+          <line x1="54" y1="-60" x2="62" y2="230" stroke="var(--wood-dark)" stroke-width="1.2" opacity="0.5"/>
+          <line x1="48" y1="-93" x2="148" y2="-93" stroke="var(--wood-dark)" stroke-width="1.2" opacity="0.5"/>
+        </g>
+
+        <!-- Boneco centralizado em x=150 (maior) -->
+        <g id="character" stroke="var(--char)" stroke-width="5.5" stroke-linecap="round" fill="none">
+          <g id="part-head" opacity="0">
+            <circle cx="150" cy="98" r="26" fill="#FFDDB6" stroke="var(--char)" stroke-width="4"/>
+            <circle cx="141" cy="96" r="3" fill="var(--char)" stroke="none"/>
+            <circle cx="159" cy="96" r="3" fill="var(--char)" stroke="none"/>
+            <path id="mouth" d="M 139 108 Q 150 118 161 108" stroke="var(--char)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+          <line id="part-body" x1="150" y1="124" x2="150" y2="196" opacity="0"/>
+          <line id="part-arm-l" x1="150" y1="148" x2="118" y2="176" opacity="0"/>
+          <line id="part-arm-r" x1="150" y1="148" x2="182" y2="176" opacity="0"/>
+          <line id="part-leg-l" x1="150" y1="196" x2="122" y2="230" opacity="0"/>
+          <line id="part-leg-r" x1="150" y1="196" x2="178" y2="230" opacity="0"/>
+        </g>
+
+        <!-- Nuvem (sobreposta ao topo da forca; visível na derrota) -->
+        <g id="cloud" opacity="0">
+          <g fill="none" stroke="var(--cloud-dark)" stroke-width="6" stroke-linejoin="round">
+            <ellipse cx="142" cy="26" rx="32" ry="20"/>
+            <ellipse cx="106" cy="32" rx="20" ry="15"/>
+            <ellipse cx="178" cy="32" rx="22" ry="16"/>
+            <ellipse cx="124" cy="8"  rx="16" ry="12"/>
+            <ellipse cx="152" cy="4"  rx="18" ry="14"/>
+            <ellipse cx="174" cy="12" rx="15" ry="12"/>
+          </g>
+          <g fill="var(--cloud)" stroke="none">
+            <ellipse cx="142" cy="26" rx="32" ry="20"/>
+            <ellipse cx="106" cy="32" rx="20" ry="15"/>
+            <ellipse cx="178" cy="32" rx="22" ry="16"/>
+            <ellipse cx="124" cy="8"  rx="16" ry="12"/>
+            <ellipse cx="152" cy="4"  rx="18" ry="14"/>
+            <ellipse cx="174" cy="12" rx="15" ry="12"/>
+          </g>
+          <ellipse cx="128" cy="6" rx="8" ry="3" fill="#FFFFFF" opacity="0.65"/>
+          <ellipse cx="150" cy="1" rx="6" ry="2.5" fill="#FFFFFF" opacity="0.65"/>
+        </g>
+
+        <!-- Estrelas de vitória -->
+        <g id="stars" opacity="0">
+          <text x="60"  y="70"  font-size="24" fill="var(--yellow)">★</text>
+          <text x="222" y="75"  font-size="20" fill="var(--orange)">★</text>
+          <text x="228" y="140" font-size="16" fill="var(--green)">★</text>
+          <text x="62"  y="145" font-size="18" fill="var(--blue)">★</text>
+          <text x="210" y="55"  font-size="16" fill="var(--red)">★</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="word-row" id="word-row"></div>
+    <div class="keyboard" id="keyboard"></div>
+  </div>
+
+  <!-- ============ OVERLAY ============ -->
+  <div id="overlay" class="overlay hidden">
+    <div class="overlay-card">
+      <div class="emoji" id="overlay-emoji">🎉</div>
+      <h2 id="overlay-title" class="win">Você venceu!</h2>
+      <p id="overlay-message">Muito bem!</p>
+      <div class="word" id="overlay-word"></div>
+      <div class="overlay-buttons">
+        <button class="btn primary" id="play-again">Jogar de novo</button>
+        <button class="btn secondary" id="change-level">Trocar tema</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =============================================================
+   JOGO DA FORCA - Palavras em Português
+============================================================= */
+
+const WORDS = {
+  1: { // Iniciante — 3 a 4 letras
+    animais:    ["CÃO","GATO","PATO","RATO","LOBO","URSO","LEÃO","TATU","SAPO","BOI","GALO","VACA","BODE","FOCA","MULA","ONÇA"],
+    natureza:   ["SOL","LUA","MAR","FOGO","FLOR","RIO","IPÊ","LAGO","CÉU","CHÃO","MATA","NEVE","GELO","VALE"],
+    comidas:    ["PÃO","OVOS","MEL","CHÁ","UVA","PERA","MAÇÃ","BOLO","SUCO","ÁGUA","MATE","NABO","TOFU","CAFÉ"],
+    cores:      ["AZUL","ROSA","ROXO","BEGE","OCRE"],
+    objetos:    ["CASA","BOLA","MESA","ARCO","MEIA","CAMA","PIA","COPO","SINO","SACO","FITA","SAIA","TAÇA","ANEL","SOFÁ"],
+    pessoas:    ["MÃO","OLHO","DEDO","BOCA","PAI","MÃE","IRMÃ","AVÔ","TIA","TIO","BEBÊ","NETO","NORA","UNHA","PELE"],
+    fantasia:   ["ELFO","OGRO","MAGO","MITO","FADA","REI","ANJO","ROBÔ"],
+    transporte: ["MOTO","JIPE","TREM","IATE","VAN","NAU","REMO"],
+    esportes:   ["JUDÔ","GOL","PIPA","REDE","DAMA","TACO","BOXE"],
+    paises:     ["CUBA","PERU","IRÃ","LAOS","FIJI","OMÃ","TOGO"]
+  },
+  2: { // Intermediário — 5 a 6 letras
+    animais:    ["CAVALO","GIRAFA","MACACO","TIGRE","ZEBRA","PANDA","COBRA","PORCO","BURRO","RAPOSA","COELHO","CAMELO","PEIXE","ABELHA","ARANHA","BALEIA","GAVIÃO","JACARÉ","POLVO","TUCANO","PÔNEI","CORUJA","LHAMA","SAGUI","IGUANA","CABRA","GAMBÁ","JIBOIA"],
+    natureza:   ["PRAIA","CAMPO","CHUVA","VENTO","LÍRIO","NUVEM","PEDRA","OCEANO","JARDIM","VULCÃO","TROVÃO","LAGOA","TRILHA","NÉVOA","COLINA","SAVANA","GEADA","AURORA","ILHOTA"],
+    comidas:    ["PIPOCA","QUEIJO","FEIJÃO","BANANA","MELÃO","LIMÃO","MANGA","GOIABA","ALFACE","CEBOLA","ARROZ","PIZZA","PAÇOCA","PICOLÉ","SUFLÊ","CANECA","MOLHO","AÇÚCAR","PUDIM"],
+    cores:      ["VERDE","PRETO","BRANCO","LILÁS","MARROM","PRATA","CREME"],
+    objetos:    ["LIVRO","LÁPIS","BANCO","BONECA","MÚSICA","ESCOLA","IGREJA","JANELA","PALCO","PORTA","PINCEL","VIOLÃO","FLAUTA","TAMBOR","ROLHA","PIANO","PANELA","ÓCULOS","CINTO","CAIXA","TAPETE","CAMISA","CALÇA","SAPATO","TERNO","CANETA","FIVELA","COFRE","CHAVE","GAVETA"],
+    pessoas:    ["PAPAI","MAMÃE","DENTE","CABELO","IRMÃO","FILHO","TITIA","COLEGA","AMIGO","LADRÃO","MÉDICO","GUARDA","GARÇOM","NARIZ","BARBA","JOELHO"],
+    fantasia:   ["BRUXA","NINJA","HERÓI","MONGE","MÚMIA","TROLL","DUENDE","DRAGÃO","GNOMO","SEREIA","ZUMBI","CONDE","PIRATA","DUQUE"],
+    transporte: ["CARRO","BARCO","NAVIO","METRÔ","ÔNIBUS","CANOA","BALSA","BONDE","BALÃO","TRATOR"],
+    esportes:   ["TÊNIS","CORDA","VÔLEI","XADREZ","DOMINÓ","GOLFE","ARENA","PIQUE","TROFÉU","SKATE"],
+    paises:     ["BRASIL","CHILE","JAPÃO","EGITO","ÍNDIA","ITÁLIA","CANADÁ","MÉXICO","CHINA","FRANÇA","SUÉCIA","TAIWAN","GRÉCIA","HAITI","PANAMÁ","ANGOLA"]
+  },
+  3: { // Avançado — 7 a 9 letras
+    animais:    ["ELEFANTE","CROCODILO","BORBOLETA","FORMIGA","GALINHA","PINGUIM","PAPAGAIO","TARTARUGA","ESQUILO","MORCEGO","CANGURU","TUBARÃO","AVESTRUZ","CAPIVARA","CACHORRO","MARIPOSA","LAGARTIXA","CHINCHILA","TOUPEIRA","CACHALOTE"],
+    natureza:   ["FLORESTA","MONTANHA","PLANETA","CACHOEIRA","DESERTO","NEBLINA","ESTRELA","CAVERNA","GALÁXIA","NASCENTE","GELEIRA","REFLEXO","PÂNTANO","ROCHEDO","NEBULOSA","CATARATA"],
+    comidas:    ["MELANCIA","ABACAXI","ABÓBORA","MORANGO","CENOURA","BRÓCOLIS","GELATINA","BISCOITO","SORVETE","CHOCOLATE","MACARRÃO","PIMENTÃO","SANDUÍCHE","PANQUECA","RAPADURA","TAPIOCA","MUSSARELA","OMELETE","COXINHA","PICANHA","TORRADA","IOGURTE"],
+    cores:      ["VERMELHO","AMARELO","LARANJA","DOURADO","TURQUESA","PRATEADO","CARAMELO","CINZENTO","MOSTARDA","CARMESIM","MAGENTA","VIOLETA"],
+    objetos:    ["MOCHILA","TESOURA","CADERNO","BORRACHA","APONTADOR","TELEFONE","CADEIRA","CASTELO","GUITARRA","TELEVISÃO","MARTELO","CORTINA","COBERTOR","BANDEIRA","BÚSSOLA","CACHECOL","CACHIMBO","POLTRONA","LABIRINTO"],
+    pessoas:    ["BOMBEIRO","DENTISTA","PADEIRO","MECÂNICO","PROFESSOR","ARTISTA","JOGADOR","CANTORA","PADRINHO","DELEGADO","SOLDADO","CARTEIRO","REPÓRTER","MADRASTA","COTOVELO","VIZINHO"],
+    fantasia:   ["FANTASMA","MONSTRO","UNICÓRNIO","CAVALEIRO","PRINCESA","PRÍNCIPE","GIGANTE","VAMPIRO","CENTAURO","FEITIÇO","QUIMERA","ALQUIMIA","PROFECIA"],
+    transporte: ["CAMINHÃO","FOGUETE","CARRETA","BICICLETA","PATINETE","MONOCICLO","TRICICLO","BONDINHO","CARROÇA","TRENZINHO","SUBMARINO"],
+    esportes:   ["FUTEBOL","BASQUETE","NATAÇÃO","CICLISMO","ATLETISMO","OLIMPÍADA","MEDALHA","CAMPEÃO","BEISEBOL","HANDEBOL","ESGRIMA","ESCALADA","CANOAGEM","PATINAÇÃO"],
+    paises:     ["TURQUIA","NIGÉRIA","PORTUGAL","ALEMANHA","ARGENTINA","URUGUAI","PARAGUAI","COLÔMBIA","VENEZUELA","BOLÍVIA","EQUADOR","MARROCOS","TAILÂNDIA","AUSTRÁLIA","ESPANHA","FILIPINAS","GUATEMALA"]
+  },
+  4: { // Impossível — 10+ letras
+    animais:    ["HIPOPÓTAMO","RINOCERONTE","ORNITORRINCO","DINOSSAURO","TIRANOSSAURO","VELOCIRAPTOR","PTERODÁCTILO","ESTEGOSSAURO","BRAQUIOSSAURO"],
+    natureza:   ["TEMPESTADE","ARQUIPÉLAGO","CONSTELAÇÃO","CORDILHEIRA","AURORA-BOREAL","ENTARDECER","MARAVILHOSA"],
+    comidas:    ["CHURRASCARIA","STROGONOFF","PARMEGIANA","MACARRONADA","CANJIQUINHA","REFRIGERANTE","BRIGADEIRO","CHURRASQUEIRA"],
+    cores:      ["TRANSPARENTE","FLUORESCENTE","AVERMELHADO","ESVERDEADO","ACINZENTADO","AMARRONZADO","AZULCELESTE"],
+    objetos:    ["PARALELEPÍPEDO","BIBLIOTECA","ENCICLOPÉDIA","COMPUTADOR","MICROONDAS","LITERATURA","ARQUITETURA","CANDELABRO","CALENDÁRIO","APARTAMENTO"],
+    pessoas:    ["ENGENHEIRA","PROFESSORA","SOBRANCELHA","BRINCALHÃO","COMPANHEIRO","IRMÃOZINHO","FELICIDADE"],
+    fantasia:   ["FEITICEIRA","ENCANTAMENTO","SUPERPODER","ASSOMBRAÇÃO","MAGICAMENTE"],
+    transporte: ["HELICÓPTERO","LOCOMOTIVA","MOTOCICLETA","CAMINHONETE","PARAQUEDAS","TELEFÉRICO","AMBULÂNCIA"],
+    esportes:   ["PARAQUEDISMO","AUTOMOBILISMO","MOTOCICLISMO","CAMPEONATO","COMPETIÇÃO","PARAOLIMPÍADA"],
+    paises:     ["MADAGASCAR","MOÇAMBIQUE","CAZAQUISTÃO","UZBEQUISTÃO","AFEGANISTÃO"]
+  }
+};
+
+const THEMES = [
+  { key: "todos",      label: "Todos",      emoji: "🎲", full: true  },
+  { key: "animais",    label: "Animais",    emoji: "🐾", full: false },
+  { key: "natureza",   label: "Natureza",   emoji: "🌳", full: false },
+  { key: "comidas",    label: "Comidas",    emoji: "🍎", full: false },
+  { key: "cores",      label: "Cores",      emoji: "🎨", full: false },
+  { key: "objetos",    label: "Objetos",    emoji: "🎒", full: false },
+  { key: "pessoas",    label: "Pessoas",    emoji: "👤", full: false },
+  { key: "fantasia",   label: "Fantasia",   emoji: "🏰", full: false },
+  { key: "transporte", label: "Transporte", emoji: "🚗", full: false },
+  { key: "esportes",   label: "Esportes",   emoji: "⚽", full: false },
+  { key: "paises",     label: "Países",     emoji: "🌍", full: false }
+];
+
+const LEVEL_NAMES = { 1: "Iniciante", 2: "Intermediário", 3: "Avançado", 4: "Impossível" };
+const MAX_WRONG = 6;
+const PARTS_ORDER = ["part-head","part-body","part-arm-l","part-arm-r","part-leg-l","part-leg-r"];
+
+let state = {
+  level: 1,
+  theme: "todos",
+  word: "",         // palavra original (com acentos, hífen etc.)
+  normalized: "",   // versão sem acentos, para comparação com as teclas
+  guessed: new Set(),
+  wrong: 0,
+  finished: false
+};
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+
+/* ---------- Utils ---------- */
+function normalize(s) {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+}
+function wordsFor(level, theme) {
+  const byTheme = WORDS[level] || {};
+  if (theme === "todos") {
+    return Object.values(byTheme).flat();
+  }
+  return byTheme[theme] || [];
+}
+function countFor(level, theme) {
+  return wordsFor(level, theme).length;
+}
+function pickWord(level, theme) {
+  const list = wordsFor(level, theme);
+  return list[Math.floor(Math.random() * list.length)];
+}
+function themeLabel(key) {
+  const t = THEMES.find(t => t.key === key);
+  return t ? t.label : key;
+}
+
+/* ---------- Navegação ---------- */
+function showMenu() {
+  $("#menu").classList.remove("hidden");
+  $("#themes").classList.add("hidden");
+  $("#game").classList.add("hidden");
+  hideOverlay();
+  stopRain();
+}
+function showThemes(level) {
+  state.level = level;
+  $("#theme-subtitle").textContent = "Nível: " + LEVEL_NAMES[level];
+  renderThemeButtons();
+  $("#menu").classList.add("hidden");
+  $("#themes").classList.remove("hidden");
+  $("#game").classList.add("hidden");
+  hideOverlay();
+  stopRain();
+}
+function showGame() {
+  $("#menu").classList.add("hidden");
+  $("#themes").classList.add("hidden");
+  $("#game").classList.remove("hidden");
+}
+
+/* ---------- Botões de tema ---------- */
+function renderThemeButtons() {
+  const grid = $("#theme-grid");
+  grid.innerHTML = "";
+  for (const t of THEMES) {
+    const count = countFor(state.level, t.key);
+    const b = document.createElement("button");
+    b.className = "theme-btn" + (t.full ? " full" : "");
+    b.dataset.theme = t.key;
+    b.disabled = count === 0;
+    b.innerHTML = `<span class="theme-emoji">${t.emoji}</span>${t.label}<small>${count} palavra${count === 1 ? "" : "s"}</small>`;
+    b.addEventListener("click", () => startGame(state.level, t.key));
+    grid.appendChild(b);
+  }
+}
+
+/* ---------- Iniciar rodada ---------- */
+function startGame(level, theme) {
+  state.level = level;
+  state.theme = theme;
+  const raw = pickWord(level, theme);
+  state.word = raw;                    // mantém acentos e hífens para exibição
+  state.normalized = normalize(raw);   // apenas A-Z para comparação com o teclado
+  state.guessed = new Set();
+  state.wrong = 0;
+  state.finished = false;
+
+  $("#level-label").textContent = LEVEL_NAMES[level] + " · " + themeLabel(theme);
+  $("#lives-count").textContent = MAX_WRONG;
+  resetScene();
+  renderWord();
+  renderKeyboard();
+  hideOverlay();
+  showGame();
+}
+
+/* ---------- Palavra ---------- */
+function renderWord() {
+  const row = $("#word-row");
+  row.innerHTML = "";
+  for (const ch of state.word) {
+    const slot = document.createElement("div");
+    if (ch === " " || ch === "-") {
+      slot.className = "letter-slot space";
+      slot.textContent = ch === "-" ? "-" : "";
+    } else {
+      slot.className = "letter-slot";
+      const chNorm = normalize(ch); // ex.: "Ç"→"C", "Ã"→"A"
+      if (state.guessed.has(chNorm)) {
+        slot.textContent = ch; // mostra com acento original
+        slot.classList.add("revealed");
+      }
+    }
+    row.appendChild(slot);
+  }
+}
+
+/* ---------- Teclado ---------- */
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+function renderKeyboard() {
+  const kb = $("#keyboard");
+  kb.innerHTML = "";
+  for (const L of ALPHABET) {
+    const b = document.createElement("button");
+    b.className = "key";
+    b.textContent = L;
+    b.dataset.letter = L;
+    b.addEventListener("click", () => guess(L));
+    kb.appendChild(b);
+  }
+}
+
+function guess(letter) {
+  if (state.finished || state.guessed.has(letter)) return;
+  state.guessed.add(letter);
+  const key = document.querySelector(`.key[data-letter="${letter}"]`);
+  if (state.normalized.includes(letter)) {
+    if (key) { key.classList.add("correct"); key.disabled = true; }
+    renderWord();
+    // Vitória: todas letras normalizadas foram adivinhadas
+    if ([...state.normalized].every(c => c === " " || c === "-" || state.guessed.has(c))) {
+      win();
+    }
+  } else {
+    if (key) { key.classList.add("wrong"); key.disabled = true; }
+    state.wrong++;
+    $("#lives-count").textContent = MAX_WRONG - state.wrong;
+    revealPart(state.wrong - 1);
+    if (state.wrong >= MAX_WRONG) lose();
+  }
+}
+
+/* ---------- Cenário ---------- */
+// Coordenadas da boca — precisam bater com a posição da cabeça (cx=150, cy=98, r=26)
+const MOUTH_NEUTRAL = "M 139 108 Q 150 118 161 108"; // sorriso leve
+const MOUTH_HAPPY   = "M 136 106 Q 150 122 164 106"; // sorriso largo
+const MOUTH_SAD     = "M 139 116 Q 150 106 161 116"; // boca triste
+
+function resetScene() {
+  PARTS_ORDER.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute("opacity", "0");
+  });
+  document.getElementById("cloud").setAttribute("opacity", "0");
+  document.getElementById("stars").setAttribute("opacity", "0");
+  const mouth = document.getElementById("mouth");
+  if (mouth) mouth.setAttribute("d", MOUTH_NEUTRAL);
+  stopRain();
+}
+function revealPart(index) {
+  const id = PARTS_ORDER[index];
+  const el = document.getElementById(id);
+  if (el) {
+    el.setAttribute("opacity", "1");
+    el.style.transition = "opacity 0.3s";
+  }
+}
+
+/* ---------- Vitória / Derrota ---------- */
+function win() {
+  state.finished = true;
+  document.getElementById("stars").setAttribute("opacity", "1");
+  const mouth = document.getElementById("mouth");
+  if (mouth) mouth.setAttribute("d", MOUTH_HAPPY);
+  showOverlay(true);
+}
+function lose() {
+  state.finished = true;
+  // Revela toda a palavra (adiciona todas as letras normalizadas ao set de adivinhadas)
+  for (const ch of state.normalized) state.guessed.add(ch);
+  renderWord();
+  // Nuvem + chuva
+  document.getElementById("cloud").setAttribute("opacity", "1");
+  const mouth = document.getElementById("mouth");
+  if (mouth) mouth.setAttribute("d", MOUTH_SAD);
+  startRain();
+  setTimeout(() => showOverlay(false), 900);
+}
+
+/* ---------- Chuva ---------- */
+let rainInterval = null;
+function startRain() {
+  stopRain();
+  const stage = $("#stage");
+  rainInterval = setInterval(() => {
+    for (let i = 0; i < 3; i++) {
+      const d = document.createElement("div");
+      d.className = "rain-drop";
+      const rect = stage.getBoundingClientRect();
+      const svg = document.getElementById("scene");
+      const svgRect = svg.getBoundingClientRect();
+      // Chuva concentrada acima da cabeça do boneco (centralizado em x=150 do viewBox 0..300)
+      const svgOffsetX = svgRect.left - rect.left;
+      const centerX = svgOffsetX + svgRect.width * (150 / 300);
+      const spread = svgRect.width * 0.20;
+      const x = centerX + (Math.random() - 0.5) * spread;
+      // Início da chuva logo abaixo da nuvem (viewBox y=-100..260, altura 360; nuvem base ~y=48)
+      const svgOffsetY = svgRect.top - rect.top;
+      const startY = svgOffsetY + svgRect.height * ((48 - (-100)) / 360);
+      d.style.left = x + "px";
+      d.style.top = startY + "px";
+      d.style.animationDuration = (0.6 + Math.random() * 0.4) + "s";
+      stage.appendChild(d);
+      setTimeout(() => d.remove(), 1200);
+    }
+  }, 80);
+}
+function stopRain() {
+  if (rainInterval) { clearInterval(rainInterval); rainInterval = null; }
+  document.querySelectorAll(".rain-drop").forEach(d => d.remove());
+}
+
+/* ---------- Overlay ---------- */
+function showOverlay(won) {
+  const overlay = $("#overlay");
+  overlay.classList.remove("hidden");
+  $("#overlay-emoji").textContent = won ? "🎉" : "🌧️";
+  const title = $("#overlay-title");
+  title.textContent = won ? "Você venceu!" : "Ah, não!";
+  title.className = won ? "win" : "lose";
+  $("#overlay-message").textContent = won
+    ? "Muito bem, você descobriu a palavra!"
+    : "A palavra era:";
+  $("#overlay-word").textContent = state.word;
+}
+function hideOverlay() {
+  $("#overlay").classList.add("hidden");
+}
+
+/* ---------- Eventos ---------- */
+document.querySelectorAll(".level-btn").forEach(btn => {
+  btn.addEventListener("click", () => showThemes(parseInt(btn.dataset.level, 10)));
+});
+$("#theme-back").addEventListener("click", showMenu);
+$("#back-btn").addEventListener("click", () => showThemes(state.level));
+$("#play-again").addEventListener("click", () => startGame(state.level, state.theme));
+$("#change-level").addEventListener("click", () => showThemes(state.level));
+
+document.addEventListener("keydown", (e) => {
+  if ($("#game").classList.contains("hidden")) return;
+  if (state.finished) {
+    if (e.key === "Enter") startGame(state.level, state.theme);
+    return;
+  }
+  const k = e.key.toUpperCase();
+  if (/^[A-Z]$/.test(k)) guess(k);
+});
+
+/* Impede scroll/bounce no iOS */
+document.addEventListener("touchmove", (e) => { if (e.scale !== 1) e.preventDefault(); }, { passive: false });
+
+showMenu();
+</script>
+</body>
+</html>
