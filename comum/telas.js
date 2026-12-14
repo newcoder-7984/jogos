@@ -5,6 +5,7 @@
 //  - Telas.u(): valor da unidade --u em px (1 no celular, maior no iPad), para canvas/JS.
 //  - Telas.dpr(): densidade de pixels (até 2) para desenhar canvas sem borrar.
 //  - Telas.instalar('sw.js'): registra o service worker (app instalável e offline).
+//  - Telas.voltar(el): põe o botão 🏠 Jogos (volta à página inicial) dentro da tela inicial do jogo.
 (function () {
   const raiz = document.documentElement, fns = [];
   let sonda = null, espera = 0;
@@ -36,6 +37,19 @@
     dpr() { return Math.min(window.devicePixelRatio || 1, 2); },
     deitado() { return innerWidth > innerHeight; },
     tablet() { return Math.min(innerWidth, innerHeight) >= 600; },
+    // Botão 🏠 "Jogos" que volta para a página Jogos do Bernardo. Coloque na tela inicial do jogo.
+    // opcoes: { soIcone: true } mostra só a casinha; { estilo: 'top:..;left:..' } ajusta a posição.
+    voltar(dentro, opcoes) {
+      opcoes = opcoes || {};
+      const a = document.createElement('a');
+      a.className = 'voltar-inicio' + (opcoes.soIcone ? ' so-icone' : '');
+      a.href = opcoes.destino || '../'; a.setAttribute('aria-label', 'Voltar para os jogos');
+      a.innerHTML = '<span>🏠</span><b>Jogos</b>';
+      if (opcoes.estilo) a.style.cssText = opcoes.estilo;
+      const alvo = typeof dentro === 'string' ? document.querySelector(dentro) : (dentro || document.body);
+      if (alvo !== document.body && getComputedStyle(alvo).position === 'static') alvo.style.position = 'relative';
+      alvo.appendChild(a); return a;
+    },
     instalar(sw) {
       if ('serviceWorker' in navigator && location.protocol !== 'file:')
         addEventListener('load', () => navigator.serviceWorker.register(sw || 'sw.js').catch(() => {}));

@@ -4,34 +4,125 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jogos do Bernardo</title>
-<meta name="theme-color" content="#7ec8f0">
+<meta name="theme-color" content="#4f46e5">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jogos do Bernardo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jogos do Bê">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="icon" type="image/png" href="img/icone-192.png">
 <link rel="stylesheet" href="comum/telas.css">
 <style>
-  @media (orientation:landscape){:root{--bw:820;--bh:440}}
-  body{margin:0;min-height:100vh;min-height:100dvh;background:#7ec8f0;font-family:system-ui,sans-serif;color:#fff;text-align:center;padding:max(calc(24 * var(--u)),var(--topo)) max(calc(24 * var(--u)),var(--dir)) max(calc(24 * var(--u)),var(--base)) max(calc(24 * var(--u)),var(--esq));box-sizing:border-box}
-  h1{font-size:clamp(calc(26 * var(--u)),6vw,calc(48 * var(--u)));margin:calc(8 * var(--u)) 0 calc(24 * var(--u));text-shadow:0 calc(2 * var(--u)) 0 rgba(0,0,0,.2)}
-  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(140 * var(--u)),1fr));gap:calc(16 * var(--u));max-width:calc(1000 * var(--u));margin:0 auto}
-  a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(8 * var(--u));background:#fff;color:#235;border-radius:calc(20 * var(--u));padding:calc(24 * var(--u)) calc(12 * var(--u));text-decoration:none;font-size:calc(22 * var(--u));font-weight:700;box-shadow:0 calc(6 * var(--u)) 0 rgba(0,0,0,.15)}
-  a span{font-size:calc(56 * var(--u));line-height:calc(64 * var(--u))}
-  a img{width:calc(80 * var(--u));height:calc(80 * var(--u));border-radius:calc(14 * var(--u))}
-  a:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+  :root{--bw:400;--bh:860}
+  @media (orientation:landscape){:root{--bw:860;--bh:420}}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    min-height:100vh;min-height:100dvh;overflow-x:hidden;color:#fff;
+    font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%,#ff9ad5 0,transparent 38%),
+      radial-gradient(circle at 90% 25%,#7dd3fc 0,transparent 40%),
+      radial-gradient(circle at 50% 110%,#fbbf24 0,transparent 45%),
+      linear-gradient(160deg,#6d5dfc 0%,#4f46e5 45%,#7c3aed 100%);
+    background-attachment:fixed;
+    padding:max(calc(18 * var(--u)),var(--topo)) max(calc(16 * var(--u)),var(--dir)) max(calc(24 * var(--u)),var(--base)) max(calc(16 * var(--u)),var(--esq));
+  }
+  /* bolinhas e estrelas flutuando ao fundo */
+  .fundo{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .fundo i{position:absolute;border-radius:50%;opacity:.35;animation:sobe linear infinite}
+  .fundo b{position:absolute;font-style:normal;opacity:.75;animation:brilha 2.4s ease-in-out infinite}
+  @keyframes sobe{from{transform:translateY(110vh) scale(.8)}to{transform:translateY(-20vh) scale(1.1)}}
+  @keyframes brilha{50%{transform:scale(1.5) rotate(20deg);opacity:1}}
+
+  main{position:relative;z-index:1;max-width:calc(1060 * var(--u));margin:0 auto}
+  header{text-align:center;margin-bottom:calc(20 * var(--u))}
+  .ola{display:inline-flex;align-items:center;gap:calc(6 * var(--u));background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:calc(6 * var(--u)) calc(14 * var(--u));border-radius:999px;font-weight:800;font-size:calc(14 * var(--u))}
+  h1{margin:calc(10 * var(--u)) 0 calc(4 * var(--u));font-size:calc(40 * var(--u));line-height:1.02;font-weight:900;letter-spacing:-.5px;
+    text-shadow:0 calc(4 * var(--u)) 0 rgba(30,20,90,.35)}
+  h1 span{display:inline-block;animation:pula 2.8s ease-in-out infinite}
+  h1 .c1{color:#fde047}h1 .c2{color:#fff}
+  h1 span:nth-child(2){animation-delay:.2s}h1 span:nth-child(3){animation-delay:.4s}
+  @keyframes pula{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(calc(-8 * var(--u))) rotate(-3deg)}}
+  .sub{margin:0;font-size:calc(16 * var(--u));font-weight:700;opacity:.9}
+
+  .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(14 * var(--u))}
+  .jogo{--cor:#ff6b6b;--cor2:#ffb36b;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#1f2550;
+    background:#fff;border-radius:calc(26 * var(--u));padding:0 calc(10 * var(--u)) calc(14 * var(--u));overflow:hidden;
+    box-shadow:0 calc(8 * var(--u)) 0 rgba(30,20,90,.28),0 calc(18 * var(--u)) calc(30 * var(--u)) rgba(30,20,90,.25);
+    animation:entra .55s cubic-bezier(.2,1.4,.4,1) backwards;transition:transform .15s}
+  .jogo:nth-child(2){animation-delay:.07s}.jogo:nth-child(3){animation-delay:.14s}.jogo:nth-child(4){animation-delay:.21s}.jogo:nth-child(5){animation-delay:.28s}
+  @keyframes entra{from{transform:translateY(calc(40 * var(--u))) scale(.8);opacity:0}}
+  .jogo:active{transform:translateY(calc(5 * var(--u))) scale(.97)}
+  @media (hover:hover){.jogo:hover{transform:translateY(calc(-4 * var(--u))) rotate(-1deg)}}
+  .jogo .topo{align-self:stretch;margin:0 calc(-10 * var(--u));height:calc(58 * var(--u));background:linear-gradient(135deg,var(--cor),var(--cor2));
+    border-radius:0 0 50% 50% / 0 0 calc(26 * var(--u)) calc(26 * var(--u))}
+  .jogo img{width:calc(82 * var(--u));height:calc(82 * var(--u));border-radius:calc(22 * var(--u));margin-top:calc(-44 * var(--u));
+    border:calc(4 * var(--u)) solid #fff;box-shadow:0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.18);background:#fff;animation:flutua 3.2s ease-in-out infinite}
+  .jogo:nth-child(2n) img{animation-delay:-1.6s}
+  @keyframes flutua{50%{transform:translateY(calc(-4 * var(--u))) rotate(2deg)}}
+  .jogo b{margin-top:calc(8 * var(--u));font-size:calc(18 * var(--u));font-weight:900;line-height:1.1}
+  .jogo small{margin-top:calc(3 * var(--u));font-size:calc(12.5 * var(--u));font-weight:700;color:#6b6f93;line-height:1.2}
+  .jogo .bt{margin-top:calc(10 * var(--u));background:linear-gradient(135deg,var(--cor),var(--cor2));color:#fff;font-weight:900;font-size:calc(14 * var(--u));
+    padding:calc(7 * var(--u)) calc(16 * var(--u));border-radius:999px;box-shadow:0 calc(3 * var(--u)) 0 rgba(0,0,0,.15)}
+  .bicudos{--cor:#ff5f6d;--cor2:#ffc371}
+  .campo{--cor:#8b5cf6;--cor2:#ec4899}
+  .snake{--cor:#10b981;--cor2:#06b6d4}
+  .forca{--cor:#f59e0b;--cor2:#f97316}
+  .sudoku{--cor:#22c55e;--cor2:#84cc16}
+
+  /* celular deitado: cabeçalho compacto e 5 cartões numa linha */
+  @media (orientation:landscape){
+    header{margin-bottom:calc(14 * var(--u))}
+    h1{font-size:calc(34 * var(--u));margin-top:calc(6 * var(--u))}
+    .grade{grid-template-columns:repeat(5,minmax(0,1fr))}
+  }
+  @media (orientation:landscape) and (max-height:500px){
+    .ola{display:none}.sub{display:none}h1{margin:0}
+    .jogo small{display:none}
+  }
+  /* iPad em pé: 3 por linha */
+  @media (orientation:portrait) and (min-width:700px){
+    .grade{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
 </style>
 </head>
 <body>
-<h1>Jogos do Bernardo</h1>
-<div class="grade">
-  <a href="bicudos-bravos/"><img src="bicudos-bravos/img/icone-180.png" alt="" width="80" height="80">Bicudos Bravos</a>
-  <a href="campo-minado/"><img src="campo-minado/img/icone-180.png" alt="" width="80" height="80">Campo Minado</a>
-  <a href="snake/"><img src="snake/img/icone-180.png" alt="" width="80" height="80">Snakinho</a>
-  <a href="forca/"><img src="forca/apple-touch-icon.png" alt="" width="80" height="80">Jogo da Forca</a>
-  <a href="sudoku/"><img src="sudoku/img/icone-180.png" alt="" width="80" height="80">Sudoku dos Dinos</a>
-</div>
+<div class="fundo" id="fundo" aria-hidden="true"></div>
+<main>
+  <header>
+    <div class="ola">👋 Olá, Bernardo!</div>
+    <h1><span class="c2">Jogos</span> <span class="c2">do</span> <span class="c1">Bernardo</span></h1>
+    <p class="sub">Escolha um jogo e divirta-se!</p>
+  </header>
+  <nav class="grade">
+    <a class="jogo bicudos" href="bicudos-bravos/"><span class="topo"></span><img src="bicudos-bravos/img/icone-180.png" alt=""><b>Bicudos Bravos</b><small>Mire e derrube os Bagunços</small><span class="bt">Jogar ▶</span></a>
+    <a class="jogo campo" href="campo-minado/"><span class="topo"></span><img src="campo-minado/img/icone-180.png" alt=""><b>Campo Minado</b><small>Raspe sem achar bomba</small><span class="bt">Jogar ▶</span></a>
+    <a class="jogo snake" href="snake/"><span class="topo"></span><img src="snake/img/icone-180.png" alt=""><b>Snakinho</b><small>Coma e cresça</small><span class="bt">Jogar ▶</span></a>
+    <a class="jogo forca" href="forca/"><span class="topo"></span><img src="forca/apple-touch-icon.png" alt=""><b>Jogo da Forca</b><small>Descubra a palavra</small><span class="bt">Jogar ▶</span></a>
+    <a class="jogo sudoku" href="sudoku/"><span class="topo"></span><img src="sudoku/img/icone-180.png" alt=""><b>Sudoku dos Dinos</b><small>Choque os ovinhos</small><span class="bt">Jogar ▶</span></a>
+  </nav>
+</main>
 <script src="comum/telas.js"></script>
-<script>Telas.instalar('sw.js');</script>
+<script>
+  // bolinhas coloridas subindo e estrelinhas piscando no fundo
+  (function () {
+    const f = document.getElementById('fundo'), cores = ['#fff', '#fde047', '#f9a8d4', '#67e8f9', '#a7f3d0'];
+    for (let i = 0; i < 14; i++) {
+      const b = document.createElement('i'), t = 20 + Math.random() * 70;
+      b.style.cssText = `left:${Math.random() * 100}%;width:${t}px;height:${t}px;background:${cores[i % cores.length]};` +
+        `animation-duration:${12 + Math.random() * 14}s;animation-delay:${-Math.random() * 20}s`;
+      f.appendChild(b);
+    }
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('b'); s.textContent = i % 3 ? '✦' : '★';
+      s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;font-size:${10 + Math.random() * 16}px;` +
+        `color:${cores[i % cores.length]};animation-delay:${-Math.random() * 3}s`;
+      f.appendChild(s);
+    }
+  })();
+  Telas.instalar('sw.js');
+</script>
 </body>
 </html>
