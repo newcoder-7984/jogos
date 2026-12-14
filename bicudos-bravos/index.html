@@ -18,7 +18,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:#8fd3f4;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Chalkboard SE","Comic Sans MS","Marker Felt",system-ui,sans-serif;color:#24323f}
   canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh}
-  .tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:linear-gradient(#8fd3f4,#c9ecfb 70%,#7cc35a 70%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:5;overflow:auto}
+  .tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:linear-gradient(#8fd3f4,#c9ecfb 70%,#7cc35a 70%);padding:var(--topo) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:5;overflow:auto}
   .tela.on{display:flex}
   h1{margin:0;font-size:min(10vw,13vh);color:#fff;text-shadow:0 4px 0 #2d6e9a,0 0 14px rgba(0,0,0,.15);letter-spacing:1px;text-align:center}
   h2{margin:0;font-size:min(6vw,7vh);color:#fff;text-shadow:0 3px 0 #2d6e9a;text-align:center}
@@ -49,8 +49,8 @@
   .card img{height:min(12vh,9vw)}
   .card b{display:block;font-size:min(3.4vw,4.2vh)}
   .card span{font-size:min(2.4vw,3vh)}
-  .volta{position:absolute;top:max(2vh,env(safe-area-inset-top));left:max(2vw,env(safe-area-inset-left))}
-  #hud{position:fixed;top:max(1.5vh,env(safe-area-inset-top));left:max(1.5vw,env(safe-area-inset-left));display:none;gap:1.2vw;z-index:3}
+  .volta{position:absolute;top:max(2vh,var(--topo));left:max(2vw,env(safe-area-inset-left))}
+  #hud{position:fixed;top:max(1.5vh,var(--topo));left:max(1.5vw,env(safe-area-inset-left));display:none;gap:1.2vw;z-index:3}
   #hud .bt{font-size:min(4vw,5vh);padding:.4vh 1.6vw;border-radius:14px}
   #hud .bt.ativo{background:#ffd84a}
   #girar{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#8fd3f4;color:#fff;font-size:26px;text-align:center;z-index:9;text-shadow:0 2px 0 #2d6e9a}

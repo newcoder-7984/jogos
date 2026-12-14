@@ -10,7 +10,9 @@
   --bw: 400;  --bh: 720;   /* referência em pé */
   --umax: 2.2px;
   --u: clamp(1px, min(100vw / var(--bw), 100vh / var(--bh)), var(--umax));
-  --topo: env(safe-area-inset-top, 0px);
+  /* --topo: altura livre no topo. No app da Tela de Início do iPhone/iPad, o iOS 27 põe uma faixa
+     embaçada sobre o topo e às vezes informa safe-area 0; telas.js preenche --barra-ios para fugir dela. */
+  --topo: max(env(safe-area-inset-top, 0px), var(--barra-ios, 0px));
   --base: env(safe-area-inset-bottom, 0px);
   --esq: env(safe-area-inset-left, 0px);
   --dir: env(safe-area-inset-right, 0px);

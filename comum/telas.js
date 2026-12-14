@@ -9,8 +9,15 @@
 (function () {
   const raiz = document.documentElement, fns = [];
   let sonda = null, espera = 0;
+  // App aberto pela Tela de Início no iPhone/iPad: o iOS cobre o topo com uma faixa embaçada (barra de status).
+  const appIOS = (navigator.standalone === true) ||
+    (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 &&
+     matchMedia('(display-mode: standalone)').matches);
+  raiz.classList.toggle('app-ios', appIOS);
   function marca() {
     const w = innerWidth, h = innerHeight, tablet = Math.min(w, h) >= 600;
+    // altura da faixa: iPhone em pé ~ 62px; iPhone deitado 16px; iPad 34px
+    if (appIOS) raiz.style.setProperty('--barra-ios', (tablet ? 34 : (w > h ? 16 : 62)) + 'px');
     raiz.classList.toggle('deitado', w > h); raiz.classList.toggle('em-pe', w <= h);
     raiz.classList.toggle('tablet', tablet); raiz.classList.toggle('celular', !tablet);
   }
