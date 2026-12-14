@@ -1,6 +1,6 @@
 // Guarda o jogo no aparelho para abrir rápido e funcionar sem internet.
 // Ao publicar mudanças, aumente a VERSAO para os aparelhos baixarem a nova.
-const VERSAO = 'snakinho-v2';
+const VERSAO = 'snakinho-v3';
 const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', '../comum/telas.css', '../comum/telas.js', 'icon.png', 'img/icone-180.png', 'img/icone-192.png', 'img/icone-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

@@ -352,7 +352,7 @@
   var ultimo='';
   Telas.aoMudar(function(){ var k=innerWidth+'x'+innerHeight; if(state&&k!==ultimo){ ultimo=k; render(); } });
   Telas.instalar('sw.js');
-  Telas.voltar('.brand', { soIcone: true, estilo: 'position:static;order:-1' });
+  var v=Telas.voltar('.head', { naBarra: true, antes: true }); v.style.marginBottom='calc(12 * var(--u))';
 })();
 </script>
 </body>

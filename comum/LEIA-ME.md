@@ -22,8 +22,11 @@ com casas, botões e textos que **crescem em telas maiores**.
    (inclua `../comum/telas.css` e `../comum/telas.js` em ARQUIVOS) e `Telas.instalar('sw.js')`.
    Ao mudar qualquer arquivo, aumente `VERSAO` no `sw.js`.
 
-8. **Botão de voltar:** toda tela inicial do jogo precisa do botão 🏠 Jogos, que volta para a página
-   Jogos do Bernardo (no app em tela cheia não existe o voltar do navegador): `Telas.voltar('#tela-inicial')`.
+8. **Botão de voltar:** toda tela inicial do jogo precisa do botão **"← Jogos do Bê"**, que volta para a página
+   inicial (no app em tela cheia não existe o voltar do navegador): `Telas.voltar('#tela-inicial')`.
+   Ele fica fixo no canto superior esquerdo (mesma posição em todos os jogos) e só aparece com aquela tela.
+   Deixe esse canto livre na tela inicial. Se o jogo tem barra no topo, use `{ naBarra: true, antes: true }`
+   e esconda o botão durante a partida, para a criança não sair sem querer.
    Também adicione o jogo como cartão na página inicial (`index.html` da raiz).
 
 ## Testar antes de publicar

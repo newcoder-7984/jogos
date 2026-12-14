@@ -5,7 +5,7 @@
 //  - Telas.u(): valor da unidade --u em px (1 no celular, maior no iPad), para canvas/JS.
 //  - Telas.dpr(): densidade de pixels (até 2) para desenhar canvas sem borrar.
 //  - Telas.instalar('sw.js'): registra o service worker (app instalável e offline).
-//  - Telas.voltar(el): põe o botão 🏠 Jogos (volta à página inicial) dentro da tela inicial do jogo.
+//  - Telas.voltar(el): põe o botão "← Jogos do Bê" (volta à página inicial) na tela inicial do jogo.
 (function () {
   const raiz = document.documentElement, fns = [];
   let sonda = null, espera = 0;
@@ -37,18 +37,18 @@
     dpr() { return Math.min(window.devicePixelRatio || 1, 2); },
     deitado() { return innerWidth > innerHeight; },
     tablet() { return Math.min(innerWidth, innerHeight) >= 600; },
-    // Botão 🏠 "Jogos" que volta para a página Jogos do Bernardo. Coloque na tela inicial do jogo.
-    // opcoes: { soIcone: true } mostra só a casinha; { estilo: 'top:..;left:..' } ajusta a posição.
+    // Botão "← Jogos do Bê" que volta para a página inicial. Coloque na tela inicial do jogo.
+    // Por padrão fica fixo no canto superior esquerdo. opcoes: { naBarra: true } para ficar dentro
+    // de uma barra do jogo (no fluxo), { antes: true } para entrar como primeiro item.
     voltar(dentro, opcoes) {
       opcoes = opcoes || {};
       const a = document.createElement('a');
-      a.className = 'voltar-inicio' + (opcoes.soIcone ? ' so-icone' : '');
-      a.href = opcoes.destino || '../'; a.setAttribute('aria-label', 'Voltar para os jogos');
-      a.innerHTML = '<span>🏠</span><b>Jogos</b>';
-      if (opcoes.estilo) a.style.cssText = opcoes.estilo;
+      a.className = 'voltar-inicio' + (opcoes.naBarra ? ' na-barra' : '');
+      a.href = opcoes.destino || '../'; a.setAttribute('aria-label', 'Voltar para Jogos do Bê');
+      a.innerHTML = '<span class="seta">←</span><span>Jogos do <b>Bê</b></span>';
       const alvo = typeof dentro === 'string' ? document.querySelector(dentro) : (dentro || document.body);
-      if (alvo !== document.body && getComputedStyle(alvo).position === 'static') alvo.style.position = 'relative';
-      alvo.appendChild(a); return a;
+      if (opcoes.antes) alvo.insertBefore(a, alvo.firstChild); else alvo.appendChild(a);
+      return a;
     },
     instalar(sw) {
       if ('serviceWorker' in navigator && location.protocol !== 'file:')

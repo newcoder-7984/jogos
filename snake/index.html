@@ -55,6 +55,8 @@
     #bar span { font-size: calc(15 * var(--u)); font-weight: 600; color: #ffd700; }
     #bar .title { color: #fff; font-size: calc(14 * var(--u)); }
     #bar .best  { color: #94a3b8; font-size: calc(14 * var(--u)); }
+    #bar { gap: calc(10 * var(--u)); }
+    body.jogando #bar .voltar-inicio { visibility: hidden; }
 
     /* ── Game area — takes all remaining height ── */
     #game-area {
@@ -261,6 +263,7 @@ function draw(ts) {
 
 let lastStep=0, stepMs=300;
 function loop(ts) {
+  document.body.classList.toggle('jogando', !!running); // esconde o voltar durante a partida
   if (running && ts-lastStep >= stepMs) { step(); lastStep=ts; }
   draw(ts);
   requestAnimationFrame(loop);
@@ -363,7 +366,7 @@ document.getElementById('btnR').addEventListener('click', startG);
 
 Telas.aoMudar(resize);
 Telas.instalar('sw.js');
-Telas.voltar('#ss', { soIcone: true }); Telas.voltar('#os', { soIcone: true });
+Telas.voltar('#bar', { naBarra: true, antes: true });
 
 requestAnimationFrame(()=>{
   requestAnimationFrame(()=>{
