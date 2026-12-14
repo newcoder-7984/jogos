@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jogos do Bê</title>
-<meta name="theme-color" content="#0b1033">
+<meta name="theme-color" content="#1e3a8a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jogos do Bê">
@@ -29,7 +29,7 @@
     padding:max(calc(18 * var(--u)),var(--topo)) max(calc(16 * var(--u)),var(--dir)) max(calc(24 * var(--u)),var(--base)) max(calc(16 * var(--u)),var(--esq));
   }
   /* ===== Fundos (o Bernardo escolhe no botão 🎨) ===== */
-  html[data-fundo=espaco] body{background:radial-gradient(circle at 20% 20%,#6d28d9 0,transparent 35%),radial-gradient(circle at 85% 70%,#db2777 0,transparent 35%),radial-gradient(circle at 60% 10%,#0ea5e9 0,transparent 30%),linear-gradient(170deg,#0b1033,#1e1b4b 60%,#0b1033);background-attachment:fixed}
+  html[data-fundo=espaco] body{background:radial-gradient(circle at 20% 15%,#38bdf8 0,transparent 40%),radial-gradient(circle at 85% 85%,#60a5fa 0,transparent 42%),linear-gradient(160deg,#1e3a8a,#1d4ed8);background-attachment:fixed}
   html[data-fundo=mar] body{background:radial-gradient(ellipse at 80% 0%,rgba(125,211,252,.55) 0,transparent 40%),linear-gradient(180deg,#0369a1 0%,#0284c7 35%,#075985 70%,#0c4a6e 100%);background-attachment:fixed}
   html[data-fundo=mar] h1{text-shadow:0 calc(4 * var(--u)) 0 rgba(8,47,73,.6)}
   html[data-fundo=selva] body{background:radial-gradient(circle at 85% 8%,#fef08a 0,transparent 22%),linear-gradient(180deg,#a7f3d0 0%,#4ade80 35%,#16a34a 70%,#14532d 100%);background-attachment:fixed}
@@ -133,7 +133,7 @@
 <script>
   // ===== Fundos: cada um com cor e enfeites animados. O Bernardo escolhe no 🎨 (fica salvo no aparelho). =====
   const FUNDOS = {
-    espaco: { nome: 'Espaço', ic: '🚀', amostra: 'linear-gradient(170deg,#1e1b4b,#6d28d9,#0b1033)', cor: '#0b1033' },
+    espaco: { nome: 'Espaço', ic: '🚀', amostra: 'linear-gradient(160deg,#1e3a8a,#1d4ed8)', cor: '#1e3a8a' },
     mar:    { nome: 'Mar',    ic: '🐠', amostra: 'linear-gradient(180deg,#0369a1,#0284c7,#0c4a6e)', cor: '#0369a1' },
     selva:  { nome: 'Selva',  ic: '🦕', amostra: 'linear-gradient(180deg,#a7f3d0,#4ade80,#14532d)', cor: '#16a34a' }
   };
