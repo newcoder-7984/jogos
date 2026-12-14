@@ -5,9 +5,10 @@
   const C = 40, COLS = 12, LINS = 9, W = COLS * C, H = LINS * C;
   const RAD = Math.PI / 180;
   // ângulos que cada peça percorre a cada toque
-  const ANGULOS = { rampa: [20, 35, 0, -20, -35], trampolim: [30, 45, 0, -30, -45], gangorra: [-18, 18] };
+  const ANGULOS = { rampa: [20, 35, 0, -20, -35], trampolim: [30, 45, 0, -30, -45], gangorra: [-18, 18], ventilador: [0, 180, -90] };
   const MOVEIS = ['bola', 'biscoito', 'caixa', 'bigorna', 'gangorra'];
   const MOLA = 11.5; // impulso do trampolim
+  const VENTO = 0.5, ALCANCE = 5; // força e alcance (em casas) do ventilador
 
   function corposDe(p) {
     const B = M.Bodies, x = p.x * C, y = p.y * C, a = (p.a || 0) * RAD, out = [];
@@ -21,6 +22,7 @@
       case 'biscoito': out.push(B.circle(x, y, 0.36 * C, { restitution: 0.25, friction: 0, frictionStatic: 0, frictionAir: 0.006, density: 0.0015, inertia: Infinity })); break;
       case 'caixa': out.push(B.rectangle(x, y, 0.9 * C, 0.9 * C, { angle: a, friction: 0.5, density: 0.002 })); break;
       case 'bigorna': out.push(B.rectangle(x, y, 1.1 * C, 0.7 * C, { angle: a, friction: 0.6, density: 0.03 })); break;
+      case 'ventilador': { const b = B.rectangle(x, y, 0.9 * C, 0.9 * C, { isStatic: true, angle: a, friction: 0.3 }); b.vento = true; out.push(b); break; }
       case 'gangorra': out.push(B.rectangle(x, y, 4 * C, 0.25 * C, { angle: a, friction: 0.15, density: 0.002 })); break;
       case 'cesta': {
         const o = { isStatic: true, friction: 0.3 };
@@ -36,11 +38,11 @@
   function mundo(fase, colocadas) {
     const E = M.Engine.create();
     E.gravity.y = 1; E.positionIterations = 10; E.velocityIterations = 8;
-    const itens = [], molas = [], dinamicos = [];
+    const itens = [], molas = [], dinamicos = [], ventos = [];
     let obj = null, alvo = null, estrela = null;
     for (const p of fase.cena.concat(colocadas || [])) {
       const it = { p, corpos: corposDe(p) };
-      for (const b of it.corpos) { M.Composite.add(E.world, b); if (b.mola) molas.push(b); if (!b.isStatic) dinamicos.push(b); }
+      for (const b of it.corpos) { M.Composite.add(E.world, b); if (b.mola) molas.push(b); if (b.vento) ventos.push(b); if (!b.isStatic) dinamicos.push(b); }
       if (p.t === 'gangorra') {
         it.eixo = { x: p.x * C, y: p.y * C };
         M.Composite.add(E.world, M.Constraint.create({ bodyA: it.corpos[0], pointB: it.eixo, length: 0, stiffness: 1 }));
@@ -57,8 +59,20 @@
         if (par.bodyB.mola && !par.bodyA.isStatic) { par.bodyA.parent._mola = par.bodyB; pulos.add(par.bodyA.parent); }
       }
     });
-    const st = { E, itens, obj, alvo, estrela, dinamicos, passos: 0, noAlvo: 0, ganhou: false, pegouEstrela: false, pulou: 0 };
+    const st = { E, ventos, itens, obj, alvo, estrela, dinamicos, passos: 0, noAlvo: 0, ganhou: false, pegouEstrela: false, pulou: 0 };
     st.passo = function () {
+      // ventilador: empurra o que estiver na frente dele (mais forte perto)
+      for (const v of ventos) {
+        const dx = Math.cos(v.angle), dy = Math.sin(v.angle);
+        for (const b of dinamicos) {
+          const rx = b.position.x - v.position.x, ry = b.position.y - v.position.y;
+          const frente = rx * dx + ry * dy, lado = Math.abs(-rx * dy + ry * dx);
+          if (frente > 0.3 * C && frente < ALCANCE * C && lado < 0.75 * C) {
+            const f = VENTO * (1 - frente / ((ALCANCE + 0.5) * C)) * (b.density > 0.01 ? 0.15 : 1);
+            M.Body.setVelocity(b, { x: b.velocity.x + dx * f, y: b.velocity.y + dy * f });
+          }
+        }
+      }
       M.Engine.update(E, 1000 / 60);
       // trampolim: empurra para fora com força fixa
       for (const b of pulos) {
@@ -94,7 +108,11 @@
   function sobrepoe(fase, colocadas, i) {
     const novo = corposDe(colocadas[i]);
     const outros = [];
-    fase.cena.concat(colocadas).forEach((p, j) => { if (j !== fase.cena.length + i && !['estrela', 'cachorro'].includes(p.t)) outros.push(...corposDe(p)); });
+    fase.cena.concat(colocadas).forEach((p, j) => {
+      if (j !== fase.cena.length + i && !['estrela', 'cachorro'].includes(p.t)) outros.push(...corposDe(p));
+      // o cano que solta a bola também ocupa lugar
+      if (p.cano && p.y > 1) { const h = (p.y - 0.4) * C; outros.push(M.Bodies.rectangle(p.x * C, h / 2, 1.1 * C, h, { isStatic: true })); }
+    });
     const p = colocadas[i];
     if (p.x < 0.3 || p.x > COLS - 0.3 || p.y < 0.3 || p.y > LINS - 0.3) return true;
     for (const b of novo) for (const o of outros) { const c = M.Collision.collides(b, o); if (c && c.collided && c.depth > 1) return true; }

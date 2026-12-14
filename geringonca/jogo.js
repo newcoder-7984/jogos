@@ -46,7 +46,7 @@
   $('#bt-inicio').onclick = () => mostra('inicio');
   $('#bt-fases').onclick = () => { modo = 'editar'; mostra('fases'); };
 
-  const MUNDOS = { 1: ['Mundo 1', 'Rampas e molas', '🛝'], 2: ['Mundo 2', 'Gangorras e pesos', '⚖️'] };
+  const MUNDOS = { 1: ['Mundo 1', 'Rampas e molas', '🛝'], 2: ['Mundo 2', 'Gangorras e pesos', '⚖️'], 3: ['Mundo 3', 'Ventania', '🌬️'], 4: ['Mundo 4', 'Desafios', '🏆'] };
   function liberada(i) { return i === 0 || (salvo.estrelas[i - 1] || 0) > 0; }
   function montaFases() {
     const box = $('#mundos'); box.innerHTML = '';
@@ -84,6 +84,8 @@
     $('#meta').textContent = `${obj && obj.t === 'biscoito' ? '🍪' : '⚽'} → ${alvo && alvo.t === 'cachorro' ? '🐶' : '🧺'}`;
     $('#fim').classList.add('oculta');
     montaBandeja(); refaz(); mostra('jogo'); atualizaBotoes();
+    if (fase.sobra) setTimeout(() => aviso('Desafio: nem todas as peças são necessárias! 🤔'), 400);
+    else if (fase.bandeja.some(p => p.t === 'ventilador') && !FASES.slice(0, i).some(f => f.bandeja.some(p => p.t === 'ventilador'))) setTimeout(() => aviso('Peça nova: o ventilador sopra a bola! 🌬️'), 400);
   }
 
   function refaz() { mundoEdicao = Fisica.mundo(fase, colocadas); }
@@ -217,7 +219,7 @@
     som('estrela');
   };
   function liga() {
-    if (colocadas.length < fase.bandeja.length) {
+    if (!fase.sobra && colocadas.length < fase.bandeja.length) {
       const falta = fase.bandeja.length - colocadas.length;
       aviso(falta === 1 ? 'Ainda falta colocar 1 peça! (mas pode testar)' : `Ainda faltam ${falta} peças! (mas pode testar)`);
     }
@@ -292,7 +294,7 @@
     const s = sim || mundoEdicao;
     const escondida = arrasto && !arrasto.novo ? colocadas[arrasto.k] : null;
     // durante o arrasto, a peça que está sendo movida sai do desenho e aparece seguindo o dedo
-    Desenho.cena(ctx, s, { grade: modo === 'editar', t, molaAte, escondida: escondida });
+    Desenho.cena(ctx, s, { grade: modo === 'editar', t, molaAte, escondida: escondida, ligado: modo !== 'editar' });
     if (modo === 'editar' && dica && performance.now() < dica.ate) {
       ctx.globalAlpha = 0.55 + Math.sin(t * 8) * 0.2;
       Desenho.peca(ctx, dica.p, dica.p.x * C, dica.p.y * C, (dica.p.a || 0) * Math.PI / 180, { solta: true, fantasma: 'dica' });

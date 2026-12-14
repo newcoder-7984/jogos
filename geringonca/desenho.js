@@ -147,10 +147,47 @@
         break;
       }
       case 'cachorro': {
-        ctx.font = `${1.5 * C}px "Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const pulo = o.ganhou ? Math.abs(Math.sin((o.t || 0) * 8)) * -8 : Math.sin((o.t || 0) * 2) * 1.5;
-        ctx.fillText(o.ganhou ? '😋' : '🐶', 0, pulo);
-        if (o.ganhou) { ctx.font = `${0.6 * C}px "Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.fillText('❤️', 0.7 * C, -0.8 * C + pulo); }
+        const pulo = o.ganhou ? -Math.abs(Math.sin((o.t || 0) * 8)) * 8 : Math.sin((o.t || 0) * 2) * 1.5;
+        ctx.translate(0, pulo);
+        // orelhas
+        ctx.fillStyle = '#7c4a1e';
+        ctx.beginPath(); ctx.ellipse(-20, -6, 8, 17, 0.35, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(20, -6, 8, 17, -0.35, 0, 7); ctx.fill();
+        // cabeça
+        ctx.fillStyle = '#d9a066'; ctx.beginPath(); ctx.ellipse(0, -4, 20, 19, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#f3d3a8'; ctx.beginPath(); ctx.ellipse(0, 6, 13, 10, 0, 0, 7); ctx.fill();
+        // olhos
+        ctx.fillStyle = '#1e1b4b';
+        if (o.ganhou) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#1e1b4b'; for (const ex of [-8, 8]) { ctx.beginPath(); ctx.arc(ex, -8, 4, Math.PI, 0); ctx.stroke(); } }
+        else for (const ex of [-8, 8]) { ctx.beginPath(); ctx.arc(ex, -8, 3.2, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + 1, -9, 1.1, 0, 7); ctx.fill(); ctx.fillStyle = '#1e1b4b'; }
+        // focinho e boca aberta esperando o biscoito
+        ctx.beginPath(); ctx.ellipse(0, 1, 4.5, 3.2, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#9f1239'; ctx.beginPath(); ctx.ellipse(0, 10, 6, o.ganhou ? 3 : 5, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(0, 13, 3.5, o.ganhou ? 4 : 2.5, 0, 0, Math.PI); ctx.fill();
+        if (o.ganhou) {
+          ctx.fillStyle = '#ef4444'; ctx.save(); ctx.translate(24, -26); ctx.scale(0.9, 0.9);
+          ctx.beginPath(); ctx.moveTo(0, 6); ctx.bezierCurveTo(-12, -4, -6, -12, 0, -5); ctx.bezierCurveTo(6, -12, 12, -4, 0, 6); ctx.fill(); ctx.restore();
+        }
+        break;
+      }
+      case 'ventilador': {
+        const s2 = 0.9 * C;
+        ctx.fillStyle = '#0ea5e9'; rr(ctx, -s2 / 2, -s2 / 2, s2, s2, 8); ctx.fill();
+        ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(0, 0, s2 * 0.38, 0, 7); ctx.fill();
+        ctx.save(); ctx.rotate((o.t || 0) * (o.ligado ? 25 : 1.5));
+        ctx.fillStyle = '#0284c7';
+        for (let i = 0; i < 3; i++) { ctx.rotate(Math.PI * 2 / 3); ctx.beginPath(); ctx.ellipse(0, -6, 3.5, 6.5, 0.4, 0, 7); ctx.fill(); }
+        ctx.restore();
+        ctx.fillStyle = '#0369a1'; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, 7); ctx.fill();
+        // setinhas do vento
+        ctx.strokeStyle = o.ligado ? 'rgba(14,165,233,.55)' : 'rgba(14,165,233,.35)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        const mov = ((o.t || 0) * (o.ligado ? 90 : 20)) % 30;
+        for (const ly of [-9, 0, 9]) for (let k = 0; k < 4; k++) {
+          const x0 = s2 / 2 + 6 + k * 30 + mov + (ly ? 8 : 0);
+          if (x0 > 0.3 * C + 4.6 * C) continue;
+          ctx.beginPath(); ctx.moveTo(x0, ly); ctx.lineTo(x0 + 12, ly); ctx.stroke();
+        }
         break;
       }
       case 'estrela': {
@@ -182,6 +219,7 @@
       case 'caixa': return [0.45 * C, 0.45 * C];
       case 'bigorna': return [0.55 * C, 0.35 * C];
       case 'gangorra': return [2 * C, 0.2 * C];
+      case 'ventilador': return [0.45 * C, 0.45 * C];
       default: return [0.4 * C, 0.4 * C];
     }
   }
@@ -192,7 +230,7 @@
     fundo(ctx, o.grade);
     // canos primeiro (atrás de tudo)
     for (const it of s.itens) if (it.p.cano) cano(ctx, it.p);
-    const ordem = { bloco: 0, cesta: 1, cachorro: 1, estrela: 2, rampa: 3, trampolim: 3, gangorra: 3, caixa: 4, bigorna: 4, biscoito: 5, bola: 5 };
+    const ordem = { bloco: 0, cesta: 1, cachorro: 1, estrela: 2, rampa: 3, trampolim: 3, gangorra: 3, ventilador: 3, caixa: 4, bigorna: 4, biscoito: 5, bola: 5 };
     const itens = s.itens.slice().sort((a, b) => (ordem[a.p.t] || 0) - (ordem[b.p.t] || 0));
     for (const it of itens) {
       const p = it.p, b = it.corpos[0];
@@ -203,7 +241,7 @@
       let roda = 0;
       if (p.t === 'bola' || p.t === 'biscoito') { roda = (b.position.x - p.x * C) / (p.t === 'bola' ? 16 : 14.4); }
       const solta = !!p.solta;
-      peca(ctx, p, b.position.x, b.position.y, b.angle, { solta, roda, mola: p.t === 'trampolim' && o.molaAte > (o.t || 0) });
+      peca(ctx, p, b.position.x, b.position.y, b.angle, { solta, roda, t: o.t, ligado: o.ligado, mola: p.t === 'trampolim' && o.molaAte > (o.t || 0) });
       if (solta && o.grade) {
         const [hw, hh] = meia(p);
         ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
