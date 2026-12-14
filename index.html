@@ -30,27 +30,16 @@
   }
   /* ===== Fundos (o Bernardo escolhe no botão 🎨) ===== */
   html[data-fundo=espaco] body{background:radial-gradient(circle at 20% 20%,#6d28d9 0,transparent 35%),radial-gradient(circle at 85% 70%,#db2777 0,transparent 35%),radial-gradient(circle at 60% 10%,#0ea5e9 0,transparent 30%),linear-gradient(170deg,#0b1033,#1e1b4b 60%,#0b1033);background-attachment:fixed}
-  html[data-fundo=mar] body{background:radial-gradient(ellipse at 50% -10%,#e0f2fe 0,transparent 45%),linear-gradient(180deg,#38bdf8 0%,#0284c7 40%,#075985 75%,#0c4a6e 100%);background-attachment:fixed}
+  html[data-fundo=mar] body{background:radial-gradient(ellipse at 80% 0%,rgba(125,211,252,.55) 0,transparent 40%),linear-gradient(180deg,#0369a1 0%,#0284c7 35%,#075985 70%,#0c4a6e 100%);background-attachment:fixed}
+  html[data-fundo=mar] h1{text-shadow:0 calc(4 * var(--u)) 0 rgba(8,47,73,.6)}
   html[data-fundo=selva] body{background:radial-gradient(circle at 85% 8%,#fef08a 0,transparent 22%),linear-gradient(180deg,#a7f3d0 0%,#4ade80 35%,#16a34a 70%,#14532d 100%);background-attachment:fixed}
-  html[data-fundo=ceu] body{background:radial-gradient(circle at 88% 10%,#fde68a 0,#fbbf24 6%,transparent 16%),linear-gradient(180deg,#38bdf8 0%,#7dd3fc 45%,#e0f2fe 100%);background-attachment:fixed}
-  html[data-fundo=selva] h1,html[data-fundo=ceu] h1{text-shadow:0 calc(4 * var(--u)) 0 rgba(0,40,60,.45)}
-  html[data-fundo=ceu] .sub,html[data-fundo=selva] .sub{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  html[data-fundo=selva] h1{text-shadow:0 calc(4 * var(--u)) 0 rgba(0,40,60,.45)}
+  html[data-fundo=selva] .sub{text-shadow:0 1px 2px rgba(0,0,0,.35)}
   .fundo .e{position:absolute;font-style:normal;line-height:1;animation:none;opacity:.95}
   @keyframes cai{from{transform:translateY(-15vh) rotate(0)}to{transform:translateY(115vh) rotate(360deg)}}
   @keyframes nada{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
   @keyframes nadaVolta{from{transform:translateX(120vw) scaleX(-1)}to{transform:translateX(-20vw) scaleX(-1)}}
   @keyframes balanca{50%{transform:translateY(calc(-10 * var(--u))) rotate(6deg)}}
-  .pintar{position:fixed;z-index:5;top:max(calc(12 * var(--u)),var(--topo));right:max(calc(12 * var(--u)),var(--dir));width:calc(46 * var(--u));height:calc(46 * var(--u));
-    border-radius:50%;border:calc(2 * var(--u)) solid rgba(255,255,255,.6);background:rgba(255,255,255,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    font-size:calc(24 * var(--u));cursor:pointer;box-shadow:0 calc(3 * var(--u)) 0 rgba(0,0,0,.2)}
-  .paleta{position:fixed;z-index:6;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,10,40,.45);padding:calc(16 * var(--u))}
-  .paleta.on{display:flex}
-  .paleta .caixa{background:#fff;color:#1f2550;border-radius:calc(26 * var(--u));padding:calc(18 * var(--u));text-align:center;max-width:calc(560 * var(--u));box-shadow:0 calc(20 * var(--u)) calc(40 * var(--u)) rgba(0,0,0,.3)}
-  .paleta h2{margin:0 0 calc(12 * var(--u));font-size:calc(22 * var(--u))}
-  .paleta .ops{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(12 * var(--u))}
-  .paleta button{width:calc(92 * var(--u));border:calc(3 * var(--u)) solid transparent;border-radius:calc(18 * var(--u));background:#f1f5f9;padding:calc(6 * var(--u));cursor:pointer;font:inherit;font-weight:800;font-size:calc(13 * var(--u));color:#1f2550}
-  .paleta button.on{border-color:#4f46e5;background:#eef2ff}
-  .paleta button i{display:flex;align-items:center;justify-content:center;height:calc(64 * var(--u));border-radius:calc(12 * var(--u));font-style:normal;font-size:calc(30 * var(--u));margin-bottom:calc(4 * var(--u))}
   /* bolinhas e estrelas flutuando ao fundo */
   .fundo{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
   .fundo i{position:absolute;border-radius:50%;opacity:.35;animation:sobe linear infinite}
@@ -116,11 +105,23 @@
     main{min-height:calc(100dvh - 2 * calc(24 * var(--u)));display:flex;flex-direction:column;justify-content:center}
   }
 </style>
+<script>
+  // A cada vez que abre, sorteia um fundo (Espaço, Mar ou Selva), sem repetir o da última vez. ?fundo=mar força um, para testes.
+  (function () {
+    const todos = ['espaco', 'mar', 'selva'];
+    let f = new URLSearchParams(location.search).get('fundo');
+    if (!todos.includes(f)) {
+      let ultimo = null; try { ultimo = localStorage.getItem('jogos-fundo'); } catch (e) {}
+      const ops = todos.filter(k => k !== ultimo); f = ops[Math.floor(Math.random() * ops.length)];
+      try { localStorage.setItem('jogos-fundo', f); } catch (e) {}
+    }
+    document.documentElement.dataset.fundo = f;
+  })();
+</script>
 </head>
 <body>
 <div class="fundo" id="fundo" aria-hidden="true"></div>
-<button class="pintar" id="pintar" aria-label="Trocar o fundo">🎨</button>
-<div class="paleta" id="paleta"><div class="caixa"><h2>Escolha o fundo!</h2><div class="ops" id="ops"></div></div></div>
+
 <main>
   <header>
     <div class="ola">👋 Olá, Bernardo!</div>
@@ -139,11 +140,9 @@
 <script>
   // ===== Fundos: cada um com cor e enfeites animados. O Bernardo escolhe no 🎨 (fica salvo no aparelho). =====
   const FUNDOS = {
-    doce:   { nome: 'Doces',  ic: '🍭', amostra: 'linear-gradient(160deg,#ff9ad5,#6d5dfc,#7c3aed)', cor: '#4f46e5' },
     espaco: { nome: 'Espaço', ic: '🚀', amostra: 'linear-gradient(170deg,#1e1b4b,#6d28d9,#0b1033)', cor: '#0b1033' },
-    mar:    { nome: 'Mar',    ic: '🐠', amostra: 'linear-gradient(180deg,#38bdf8,#0284c7,#0c4a6e)', cor: '#0284c7' },
-    selva:  { nome: 'Selva',  ic: '🦕', amostra: 'linear-gradient(180deg,#a7f3d0,#4ade80,#14532d)', cor: '#16a34a' },
-    ceu:    { nome: 'Céu',    ic: '☁️', amostra: 'linear-gradient(180deg,#38bdf8,#7dd3fc,#e0f2fe)', cor: '#38bdf8' }
+    mar:    { nome: 'Mar',    ic: '🐠', amostra: 'linear-gradient(180deg,#0369a1,#0284c7,#0c4a6e)', cor: '#0369a1' },
+    selva:  { nome: 'Selva',  ic: '🦕', amostra: 'linear-gradient(180deg,#a7f3d0,#4ade80,#14532d)', cor: '#16a34a' }
   };
   const f = document.getElementById('fundo'), A = Math.random, px = n => `calc(${n} * var(--u))`;
   function enfeite(txt, css) { const e = document.createElement('b'); e.className = 'e'; e.textContent = txt; e.style.cssText = css; f.appendChild(e); }
@@ -151,11 +150,7 @@
   const sobe = (d) => `animation:sobe ${d}s linear ${-A() * d}s infinite;`;
   function desenha(nome) {
     f.innerHTML = '';
-    if (nome === 'doce') {
-      const cores = ['#fff', '#fde047', '#f9a8d4', '#67e8f9', '#a7f3d0'];
-      for (let i = 0; i < 14; i++) { const t = 20 + A() * 70; bolinha(`left:${A() * 100}%;width:${t}px;height:${t}px;background:${cores[i % 5]};${sobe(12 + A() * 14)}`); }
-      for (let i = 0; i < 10; i++) enfeite(i % 3 ? '✦' : '★', `left:${A() * 100}%;top:${A() * 100}%;font-size:${10 + A() * 16}px;color:${cores[i % 5]};animation:brilha 2.4s ease-in-out ${-A() * 3}s infinite`);
-    } else if (nome === 'espaco') {
+    if (nome === 'espaco') {
       for (let i = 0; i < 60; i++) { const t = 1 + A() * 3; bolinha(`left:${A() * 100}%;top:${A() * 100}%;width:${t}px;height:${t}px;background:#fff;opacity:${.4 + A() * .6};animation:brilha ${1.5 + A() * 3}s ease-in-out ${-A() * 3}s infinite`); }
       [['🪐', 8, 72, 70], ['🌙', 84, 12, 46], ['⭐', 90, 60, 26], ['🌍', 6, 18, 36], ['☄️', 70, 88, 34]].forEach(([e, x, y, t]) =>
         enfeite(e, `left:${x}%;top:${y}%;font-size:${px(t)};animation:balanca ${4 + A() * 3}s ease-in-out infinite`));
@@ -170,31 +165,14 @@
       enfeite('🦕', `bottom:1%;left:3%;font-size:${px(70)};animation:balanca 3s ease-in-out infinite`);
       enfeite('🦖', `bottom:1%;right:3%;font-size:${px(60)};transform:scaleX(-1)`);
       enfeite('🌴', `bottom:0;left:40%;font-size:${px(56)}`); enfeite('🦋', `top:30%;font-size:${px(26)};animation:nada 18s linear -5s infinite`);
-    } else if (nome === 'ceu') {
-      for (let i = 0; i < 6; i++) enfeite('☁️', `top:${5 + i * 15}%;font-size:${px(50 + A() * 40)};opacity:.95;animation:nada ${30 + A() * 25}s linear ${-A() * 50}s infinite`);
-      ['🎈', '🎈', '🪁', '🎈'].forEach(e => enfeite(e, `left:${A() * 95}%;bottom:0;font-size:${px(30 + A() * 14)};${sobe(14 + A() * 10)}`));
-      enfeite('🐦', `top:22%;font-size:${px(24)};animation:nadaVolta 22s linear -8s infinite`);
     }
   }
   function aplica(nome) {
-    if (!FUNDOS[nome]) nome = 'doce';
     document.documentElement.dataset.fundo = nome; desenha(nome);
     document.querySelector('meta[name=theme-color]').content = FUNDOS[nome].cor;
-    try { localStorage.setItem('jogos-fundo', nome); } catch (e) {}
-    document.querySelectorAll('#ops button').forEach(b => b.classList.toggle('on', b.dataset.f === nome));
   }
-  const ops = document.getElementById('ops'), paleta = document.getElementById('paleta');
-  Object.entries(FUNDOS).forEach(([k, v]) => {
-    const b = document.createElement('button'); b.dataset.f = k;
-    b.innerHTML = `<i style="background:${v.amostra}">${v.ic}</i>${v.nome}`;
-    b.onclick = () => { aplica(k); setTimeout(() => paleta.classList.remove('on'), 250); };
-    ops.appendChild(b);
-  });
-  document.getElementById('pintar').onclick = () => paleta.classList.add('on');
-  paleta.onclick = e => { if (e.target === paleta) paleta.classList.remove('on'); };
-  let inicial = new URLSearchParams(location.search).get('fundo');
-  try { inicial = inicial || localStorage.getItem('jogos-fundo'); } catch (e) {}
-  aplica(inicial || 'doce');
+  const fundo = document.documentElement.dataset.fundo;
+  aplica(fundo);
   Telas.instalar('sw.js');
 </script>
 </body>
