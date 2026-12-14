@@ -1,4 +1,4 @@
-// Página "Jogos do Bernardo": guarda a página inicial para abrir rápido e sem internet.
+// Página "Jogos do Bê": guarda a página inicial para abrir rápido e sem internet.
 // Cada jogo tem o seu próprio sw.js. Ao publicar mudanças aqui, aumente a VERSAO.
 const VERSAO = 'inicio-v12';
 const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'comum/telas.css', 'comum/telas.js',
