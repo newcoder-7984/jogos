@@ -3,26 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Jogos do Bernardo e do Mateus</title>
+<title>Jogos do Bernardo</title>
+<meta name="theme-color" content="#7ec8f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jogos do Bernardo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="icon" type="image/png" href="img/icone-192.png">
 <link rel="stylesheet" href="comum/telas.css">
 <style>
-  body{margin:0;min-height:100vh;min-height:100dvh;background:#7ec8f0;font-family:system-ui,sans-serif;color:#fff;text-align:center;padding:calc(24 * var(--u));box-sizing:border-box}
+  @media (orientation:landscape){:root{--bw:820;--bh:440}}
+  body{margin:0;min-height:100vh;min-height:100dvh;background:#7ec8f0;font-family:system-ui,sans-serif;color:#fff;text-align:center;padding:max(calc(24 * var(--u)),var(--topo)) max(calc(24 * var(--u)),var(--dir)) max(calc(24 * var(--u)),var(--base)) max(calc(24 * var(--u)),var(--esq));box-sizing:border-box}
   h1{font-size:clamp(calc(26 * var(--u)),6vw,calc(48 * var(--u)));margin:calc(8 * var(--u)) 0 calc(24 * var(--u));text-shadow:0 calc(2 * var(--u)) 0 rgba(0,0,0,.2)}
   .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(140 * var(--u)),1fr));gap:calc(16 * var(--u));max-width:calc(1000 * var(--u));margin:0 auto}
   a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(8 * var(--u));background:#fff;color:#235;border-radius:calc(20 * var(--u));padding:calc(24 * var(--u)) calc(12 * var(--u));text-decoration:none;font-size:calc(22 * var(--u));font-weight:700;box-shadow:0 calc(6 * var(--u)) 0 rgba(0,0,0,.15)}
   a span{font-size:calc(56 * var(--u));line-height:calc(64 * var(--u))}
-  a img{width:calc(64 * var(--u));height:calc(64 * var(--u));border-radius:calc(14 * var(--u))}
+  a img{width:calc(80 * var(--u));height:calc(80 * var(--u));border-radius:calc(14 * var(--u))}
   a:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
 </style>
 </head>
 <body>
-<h1>Jogos do Bernardo e do Mateus</h1>
+<h1>Jogos do Bernardo</h1>
 <div class="grade">
-  <a href="bicudos-bravos/"><img src="bicudos-bravos/img/icone-180.png" alt="" width="64" height="64">Bicudos Bravos</a>
-  <a href="campo-minado/"><img src="campo-minado/img/icone-180.png" alt="" width="64" height="64">Campo Minado</a>
-  <a href="snake/"><img src="snake/icon.png" alt="" width="64" height="64">Snakinho</a>
-  <a href="forca/"><img src="forca/icon.svg" alt="" width="64" height="64">Jogo da Forca</a>
-  <a href="sudoku/"><img src="sudoku/apple-touch-icon.png" alt="" width="64" height="64">Sudoku dos Dinos</a>
+  <a href="bicudos-bravos/"><img src="bicudos-bravos/img/icone-180.png" alt="" width="80" height="80">Bicudos Bravos</a>
+  <a href="campo-minado/"><img src="campo-minado/img/icone-180.png" alt="" width="80" height="80">Campo Minado</a>
+  <a href="snake/"><img src="snake/img/icone-180.png" alt="" width="80" height="80">Snakinho</a>
+  <a href="forca/"><img src="forca/apple-touch-icon.png" alt="" width="80" height="80">Jogo da Forca</a>
+  <a href="sudoku/"><img src="sudoku/img/icone-180.png" alt="" width="80" height="80">Sudoku dos Dinos</a>
 </div>
+<script src="comum/telas.js"></script>
+<script>Telas.instalar('sw.js');</script>
 </body>
 </html>
