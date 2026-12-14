@@ -448,7 +448,15 @@
       for (const pr of pairs) {
         const a = pr.bodyA, b = pr.bodyB;
         if (a.label === 'proj') a.tocou = true; if (b.label === 'proj') b.tocou = true;
-        if (a.label === 'mola' || b.label === 'mola') this.eventos.push({ t: 'mola' });
+        if (a.label === 'mola' || b.label === 'mola') {
+          // trampolim: devolve o personagem para cima com força (no mínimo 13 px/passo)
+          const mola = a.label === 'mola' ? a : b, outro = mola === a ? b : a;
+          if (outro.label === 'proj' && !this.pendente.molaVel) {
+            const vy = Math.max(Math.abs(outro.velocity.y) * 1.05, 13);
+            this.pendente.molaVel = { body: outro, v: { x: outro.velocity.x * 0.95, y: -vy } };
+            this.eventos.push({ t: 'mola', x: outro.position.x, y: mola.position.y - 20 });
+          }
+        }
         if (this.passos < 90) continue; // estrutura se acomodando
         const n = pr.collision.normal;
         const rel = Math.abs((a.velocity.x - b.velocity.x) * n.x + (a.velocity.y - b.velocity.y) * n.y);
@@ -513,6 +521,7 @@
       this.passos++;
       const pend = this.pendente;
       if (pend.manterVel) { M.Body.setVelocity(pend.manterVel.body, pend.manterVel.v); pend.manterVel = null; }
+      if (pend.molaVel) { M.Body.setVelocity(pend.molaVel.body, pend.molaVel.v); pend.molaVel = null; }
       // remover o que quebrou (explosivos explodem, podendo quebrar mais coisas)
       let guarda = 0;
       while (pend.remover.size && guarda++ < 10) {
