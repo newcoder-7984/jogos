@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jogos do Bê</title>
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#0b1033">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jogos do Bê">
@@ -106,16 +106,10 @@
   }
 </style>
 <script>
-  // A cada vez que abre, sorteia um fundo (Espaço, Mar ou Selva), sem repetir o da última vez. ?fundo=mar força um, para testes.
+  // Fundo fixo: Espaço (combina com o ícone do app). Os fundos Mar e Selva continuam no código: ?fundo=mar ou ?fundo=selva.
   (function () {
-    const todos = ['espaco', 'mar', 'selva'];
-    let f = new URLSearchParams(location.search).get('fundo');
-    if (!todos.includes(f)) {
-      let ultimo = null; try { ultimo = localStorage.getItem('jogos-fundo'); } catch (e) {}
-      const ops = todos.filter(k => k !== ultimo); f = ops[Math.floor(Math.random() * ops.length)];
-      try { localStorage.setItem('jogos-fundo', f); } catch (e) {}
-    }
-    document.documentElement.dataset.fundo = f;
+    const f = new URLSearchParams(location.search).get('fundo');
+    document.documentElement.dataset.fundo = ['espaco', 'mar', 'selva'].includes(f) ? f : 'espaco';
   })();
 </script>
 </head>
