@@ -1,0 +1,235 @@
+// Geringonça: desenho da cena e das peças no canvas (coordenadas lógicas: 480 x 360, casa = 40).
+(function () {
+  const { C, W, H } = Fisica;
+
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function estrelaPath(ctx, r1, r2, n) {
+    ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) { const r = i % 2 ? r2 : r1, a = -Math.PI / 2 + i * Math.PI / n; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath();
+  }
+
+  // fundo: céu, nuvens e pontinhos da grade (na hora de montar)
+  const nuvens = [[1.5, 1.2, 1], [6.5, 0.8, 1.3], [10.5, 1.6, 0.9]];
+  function fundo(ctx, grade) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#9fd3ff'); g.addColorStop(1, '#e8f5ff');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const [x, y, s] of nuvens) {
+      ctx.beginPath(); const cx = x * C, cy = y * C, r = 14 * s;
+      ctx.arc(cx, cy, r, 0, 7); ctx.arc(cx + r, cy - r * 0.5, r * 1.2, 0, 7); ctx.arc(cx + r * 2.2, cy, r * 0.95, 0, 7); ctx.fill();
+    }
+    if (grade) {
+      ctx.fillStyle = 'rgba(79,70,229,.16)';
+      for (let x = 1; x < 12; x++) for (let y = 1; y < 9; y++) { ctx.beginPath(); ctx.arc(x * C, y * C, 1.6, 0, 7); ctx.fill(); }
+    }
+  }
+
+  // cano verde que solta a bola/biscoito/peso lá de cima
+  function cano(ctx, p) {
+    const x = p.x * C, y = p.y * C - 0.45 * C;
+    if (y <= 2) return;
+    const g = ctx.createLinearGradient(x - 0.5 * C, 0, x + 0.5 * C, 0);
+    g.addColorStop(0, '#15803d'); g.addColorStop(0.4, '#4ade80'); g.addColorStop(1, '#166534');
+    ctx.fillStyle = g; ctx.fillRect(x - 0.42 * C, -2, 0.84 * C, y + 2);
+    rr(ctx, x - 0.55 * C, y - 0.3 * C, 1.1 * C, 0.36 * C, 5); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,83,45,.6)'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // desenha uma peça em (x, y) com ângulo ang (radianos). p = definição da peça; o = { solta, roda, fantasma, ruim, ganhou, t }
+  function peca(ctx, p, x, y, ang, o) {
+    o = o || {};
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang || 0);
+    switch (p.t) {
+      case 'bloco': {
+        const w = p.w * C, h = p.h * C;
+        if (p.chao) {
+          ctx.fillStyle = '#b7793f'; rr(ctx, -w / 2, -h / 2, w, h + 6, 4); ctx.fill();
+          ctx.fillStyle = 'rgba(120,70,30,.35)';
+          for (let i = -w / 2 + 14; i < w / 2; i += 34) { ctx.beginPath(); ctx.arc(i, 4, 3, 0, 7); ctx.arc(i + 15, 12, 2.2, 0, 7); ctx.fill(); }
+          ctx.fillStyle = '#4ade80'; rr(ctx, -w / 2, -h / 2 - 2, w, 11, 5); ctx.fill();
+          ctx.fillStyle = '#22c55e'; ctx.fillRect(-w / 2 + 2, -h / 2 + 6, w - 4, 3);
+        } else {
+          ctx.fillStyle = '#7c8aa5'; rr(ctx, -w / 2, -h / 2, w, h, 6); ctx.fill();
+          ctx.fillStyle = '#a3b1c9'; rr(ctx, -w / 2 + 2, -h / 2 + 2, w - 4, Math.min(7, h / 2), 4); ctx.fill();
+          ctx.strokeStyle = '#5b6882'; ctx.lineWidth = 2; rr(ctx, -w / 2, -h / 2, w, h, 6); ctx.stroke();
+        }
+        break;
+      }
+      case 'rampa': {
+        const w = (p.l || 3) * C, h = 0.3 * C;
+        ctx.fillStyle = o.solta ? '#fbbf24' : '#a8a29e'; rr(ctx, -w / 2, -h / 2, w, h, 6); ctx.fill();
+        ctx.strokeStyle = o.solta ? '#b45309' : '#78716c'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = o.solta ? 'rgba(180,83,9,.35)' : 'rgba(87,83,78,.35)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-w / 2 + 8, 0); ctx.lineTo(w / 2 - 8, 0); ctx.stroke();
+        ctx.fillStyle = o.solta ? '#92400e' : '#57534e';
+        for (const sx of [-w / 2 + 9, w / 2 - 9]) { ctx.beginPath(); ctx.arc(sx, 0, 2.4, 0, 7); ctx.fill(); }
+        break;
+      }
+      case 'trampolim': {
+        const w = 1.6 * C;
+        ctx.fillStyle = '#475569'; rr(ctx, -w / 2, 4, w, 4, 2); ctx.fill();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
+        for (const sx of [-w / 2 + 12, w / 2 - 12]) {
+          ctx.beginPath(); ctx.moveTo(sx, 4); ctx.lineTo(sx - 5, 1); ctx.lineTo(sx + 5, -2); ctx.lineTo(sx - 5, -5); ctx.lineTo(sx, -7); ctx.stroke();
+        }
+        const sq = o.mola ? 3 : 0;
+        ctx.fillStyle = '#ef4444'; rr(ctx, -w / 2, -9 + sq, w, 6, 3); ctx.fill();
+        ctx.fillStyle = '#fca5a5'; rr(ctx, -w / 2 + 3, -8.5 + sq, w - 6, 2, 1); ctx.fill();
+        break;
+      }
+      case 'bola': {
+        const r = 0.4 * C;
+        ctx.rotate(o.roda || 0);
+        const cores = ['#ef4444', '#facc15', '#3b82f6', '#22c55e'];
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = cores[i]; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, i * Math.PI / 2, (i + 1) * Math.PI / 2); ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, 7); ctx.fill();
+        ctx.rotate(-(o.roda || 0));
+        ctx.strokeStyle = 'rgba(30,27,75,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.45, r * 0.28, r * 0.16, -0.6, 0, 7); ctx.fill();
+        break;
+      }
+      case 'biscoito': {
+        const r = 0.36 * C;
+        ctx.rotate(o.roda || 0);
+        ctx.fillStyle = '#e0a458'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#b7793f'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#5b3416';
+        for (const [cx, cy] of [[-5, -5], [5, -2], [-2, 6], [6, 6], [-7, 3]]) { ctx.beginPath(); ctx.arc(cx, cy, 2.2, 0, 7); ctx.fill(); }
+        break;
+      }
+      case 'caixa': {
+        const s = 0.9 * C;
+        ctx.fillStyle = '#d97706'; rr(ctx, -s / 2, -s / 2, s, s, 4); ctx.fill();
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-s / 2 + 5, -s / 2 + 5); ctx.lineTo(s / 2 - 5, s / 2 - 5); ctx.moveTo(s / 2 - 5, -s / 2 + 5); ctx.lineTo(-s / 2 + 5, s / 2 - 5); ctx.stroke();
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; rr(ctx, -s / 2 + 4, -s / 2 + 4, s - 8, s - 8, 2); ctx.stroke();
+        break;
+      }
+      case 'bigorna': {
+        const w = 1.1 * C, h = 0.7 * C;
+        ctx.fillStyle = '#374151';
+        ctx.beginPath();
+        ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, -h / 2); ctx.lineTo(w / 2, -h / 2 + 8);
+        ctx.lineTo(w / 4, -h / 2 + 12); ctx.lineTo(w / 4, h / 2 - 6); ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2, h / 2);
+        ctx.lineTo(-w / 4, h / 2 - 6); ctx.lineTo(-w / 4, -h / 2 + 12); ctx.lineTo(-w / 2, -h / 2 + 8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#6b7280'; ctx.fillRect(-w / 2 + 2, -h / 2 + 1, w - 4, 3);
+        ctx.fillStyle = '#fff'; ctx.font = '900 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('10t', 0, 2);
+        break;
+      }
+      case 'gangorra': {
+        const w = 4 * C, h = 0.25 * C;
+        // base (não gira com a prancha)
+        ctx.rotate(-(ang || 0));
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(14, 30); ctx.lineTo(-14, 30); ctx.closePath(); ctx.fill();
+        ctx.rotate(ang || 0);
+        ctx.fillStyle = o.solta ? '#a78bfa' : '#818cf8'; rr(ctx, -w / 2, -h / 2, w, h, 5); ctx.fill();
+        ctx.strokeStyle = o.solta ? '#6d28d9' : '#4f46e5'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, 7); ctx.fill();
+        break;
+      }
+      case 'cesta': {
+        ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 2;
+        rr(ctx, -0.9 * C, -0.2 * C, 1.8 * C, 0.2 * C, 3); ctx.fill(); ctx.stroke();
+        for (const sx of [-0.8, 0.8]) { rr(ctx, sx * C - 0.1 * C, -1.2 * C, 0.2 * C, 1.2 * C, 3); ctx.fill(); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(249,115,22,.45)'; ctx.lineWidth = 1.5;
+        for (let i = -0.6; i <= 0.61; i += 0.3) { ctx.beginPath(); ctx.moveTo(i * C, -1.1 * C); ctx.lineTo(i * C, -0.2 * C); ctx.stroke(); }
+        for (let j = -1; j <= -0.3; j += 0.3) { ctx.beginPath(); ctx.moveTo(-0.7 * C, j * C); ctx.lineTo(0.7 * C, j * C); ctx.stroke(); }
+        break;
+      }
+      case 'cachorro': {
+        ctx.font = `${1.5 * C}px "Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const pulo = o.ganhou ? Math.abs(Math.sin((o.t || 0) * 8)) * -8 : Math.sin((o.t || 0) * 2) * 1.5;
+        ctx.fillText(o.ganhou ? '😋' : '🐶', 0, pulo);
+        if (o.ganhou) { ctx.font = `${0.6 * C}px "Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.fillText('❤️', 0.7 * C, -0.8 * C + pulo); }
+        break;
+      }
+      case 'estrela': {
+        if (o.pegou) break;
+        const b = 1 + Math.sin((o.t || 0) * 4) * 0.08;
+        ctx.scale(b, b);
+        ctx.shadowColor = 'rgba(250,204,21,.8)'; ctx.shadowBlur = 10;
+        ctx.fillStyle = '#facc15'; estrelaPath(ctx, 0.42 * C, 0.19 * C, 5); ctx.fill();
+        ctx.shadowBlur = 0; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2; ctx.stroke();
+        break;
+      }
+    }
+    ctx.restore();
+    if (o.fantasma || o.ruim !== undefined) {
+      // contorno de "pode soltar aqui" (verde) ou "não cabe" (vermelho)
+      const [hw, hh] = meia(p);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang || 0);
+      ctx.strokeStyle = o.ruim ? '#ef4444' : (o.fantasma === 'dica' ? '#facc15' : '#22c55e');
+      ctx.lineWidth = 3; ctx.setLineDash([6, 5]); rr(ctx, -hw - 5, -hh - 5, hw * 2 + 10, hh * 2 + 10, 8); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // metade da largura/altura de cada peça que a criança mexe (para tocar e contornar)
+  function meia(p) {
+    switch (p.t) {
+      case 'rampa': return [(p.l || 3) * C / 2, 0.15 * C];
+      case 'trampolim': return [0.8 * C, 0.25 * C];
+      case 'caixa': return [0.45 * C, 0.45 * C];
+      case 'bigorna': return [0.55 * C, 0.35 * C];
+      case 'gangorra': return [2 * C, 0.2 * C];
+      default: return [0.4 * C, 0.4 * C];
+    }
+  }
+
+  // desenha a cena inteira a partir do mundo da física
+  function cena(ctx, s, o) {
+    o = o || {};
+    fundo(ctx, o.grade);
+    // canos primeiro (atrás de tudo)
+    for (const it of s.itens) if (it.p.cano) cano(ctx, it.p);
+    const ordem = { bloco: 0, cesta: 1, cachorro: 1, estrela: 2, rampa: 3, trampolim: 3, gangorra: 3, caixa: 4, bigorna: 4, biscoito: 5, bola: 5 };
+    const itens = s.itens.slice().sort((a, b) => (ordem[a.p.t] || 0) - (ordem[b.p.t] || 0));
+    for (const it of itens) {
+      const p = it.p, b = it.corpos[0];
+      if (p === o.escondida) continue;
+      if (p.t === 'estrela') { peca(ctx, p, p.x * C, p.y * C, 0, { t: o.t, pegou: s.pegouEstrela }); continue; }
+      if (p.t === 'cachorro') { peca(ctx, p, p.x * C, p.y * C, 0, { t: o.t, ganhou: s.ganhou }); continue; }
+      if (p.t === 'cesta') { peca(ctx, p, p.x * C, p.y * C, 0, {}); continue; }
+      let roda = 0;
+      if (p.t === 'bola' || p.t === 'biscoito') { roda = (b.position.x - p.x * C) / (p.t === 'bola' ? 16 : 14.4); }
+      const solta = !!p.solta;
+      peca(ctx, p, b.position.x, b.position.y, b.angle, { solta, roda, mola: p.t === 'trampolim' && o.molaAte > (o.t || 0) });
+      if (solta && o.grade) {
+        const [hw, hh] = meia(p);
+        ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+        rr(ctx, -hw - 4, -hh - 4, hw * 2 + 8, hh * 2 + 8, 7); ctx.stroke(); ctx.restore();
+      }
+    }
+    // setinha em cima do alvo enquanto monta
+    if (o.grade && s.alvo) {
+      const a = s.alvo.p, by = Math.sin((o.t || 0) * 4) * 4;
+      const ty = (a.t === 'cesta' ? a.y - 1.25 : a.y - 0.85) * C - 14 + by;
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(a.x * C - 9, ty - 10); ctx.lineTo(a.x * C + 9, ty - 10); ctx.lineTo(a.x * C, ty); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // ícone de uma peça para a bandeja
+  function icone(cv, p) {
+    const d = 2, ctx = cv.getContext('2d');
+    cv.width = 64 * d; cv.height = 64 * d;
+    const [hw, hh] = meia(p);
+    const giro = p.t === 'rampa' ? 0.45 : (p.t === 'trampolim' ? 0 : 0);
+    const larg = Math.abs(hw * Math.cos(giro)) + Math.abs(hh * Math.sin(giro));
+    const esc = Math.min(1.4, 26 / larg);
+    ctx.scale(d * esc, d * esc);
+    peca(ctx, p, 32 / esc, (p.t === 'gangorra' ? 24 : 32) / esc, giro, { solta: true });
+  }
+
+  window.Desenho = { cena, peca, meia, icone, rr };
+})();

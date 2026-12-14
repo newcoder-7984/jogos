@@ -1,6 +1,6 @@
 // Página "Jogos do Bernardo": guarda a página inicial para abrir rápido e sem internet.
 // Cada jogo tem o seu próprio sw.js. Ao publicar mudanças aqui, aumente a VERSAO.
-const VERSAO = 'inicio-v11';
+const VERSAO = 'inicio-v12';
 const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'comum/telas.css', 'comum/telas.js',
   'img/icone-180.png', 'img/icone-192.png', 'img/icone-512.png',
   'bicudos-bravos/img/icone-180.png', 'campo-minado/img/icone-180.png', 'snake/img/icone-180.png',

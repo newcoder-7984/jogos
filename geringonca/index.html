@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Geringonça</title>
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Geringonça">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="icon" href="img/icone-192.png">
+<link rel="stylesheet" href="../comum/telas.css">
+<script src="../comum/telas.js"></script>
+<style>
+  :root { --tinta: #1e1b4b; --roxo: #4f46e5; --roxo2: #7c3aed; --verde: #16a34a; --laranja: #f97316; --amarelo: #facc15; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tinta);
+    background: linear-gradient(180deg, #a5d8ff 0%, #dbeafe 60%, #eef6ff 100%); -webkit-user-select: none; user-select: none; touch-action: none; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  .tela { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  .oculta { display: none !important; }
+
+  /* pílulas (← Fases, ← Início) */
+  .pilula { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); white-space: nowrap; flex: none;
+    padding: calc(7 * var(--u)) calc(14 * var(--u)) calc(7 * var(--u)) calc(10 * var(--u)); border-radius: 999px;
+    background: #fff; color: var(--roxo); font-weight: 800; font-size: calc(14 * var(--u));
+    box-shadow: 0 calc(3 * var(--u)) 0 #c7d2fe, 0 calc(4 * var(--u)) calc(10 * var(--u)) rgba(30, 27, 75, .12); }
+  .pilula:active { transform: translateY(calc(2 * var(--u))); box-shadow: 0 calc(1 * var(--u)) 0 #c7d2fe; }
+
+  /* ---------- início ---------- */
+  #inicio { align-items: center; justify-content: center; gap: calc(14 * var(--u));
+    padding: calc(var(--topo) + 50 * var(--u)) calc(16 * var(--u)) calc(var(--base) + 20 * var(--u)); box-sizing: border-box; }
+  .logo { margin: 0; white-space: nowrap; font-size: calc(40 * var(--u)); font-weight: 900; letter-spacing: -.02em; line-height: 1; text-align: center;
+    color: #fff; text-shadow: 0 calc(4 * var(--u)) 0 var(--roxo), 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(49, 46, 129, .35); }
+  .logo .eng { display: inline-block; animation: gira 4s linear infinite; }
+  .logo .eng.b { animation-direction: reverse; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .sub { margin: 0; font-size: calc(16 * var(--u)); font-weight: 700; color: #3730a3; text-align: center; }
+  #demo { width: min(92vw, calc(440 * var(--u))); aspect-ratio: 4 / 3; height: auto; max-height: 46vh; border-radius: calc(22 * var(--u));
+    box-shadow: 0 calc(8 * var(--u)) 0 rgba(49, 46, 129, .18), 0 calc(16 * var(--u)) calc(30 * var(--u)) rgba(49, 46, 129, .2); background: #eaf6ff; }
+  .grande { padding: calc(14 * var(--u)) calc(40 * var(--u)); border-radius: 999px; font-size: calc(24 * var(--u)); font-weight: 900; color: #fff;
+    background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 calc(6 * var(--u)) 0 #15803d, 0 calc(10 * var(--u)) calc(20 * var(--u)) rgba(21, 128, 61, .35); }
+  .grande:active { transform: translateY(calc(4 * var(--u))); box-shadow: 0 calc(2 * var(--u)) 0 #15803d; }
+  @media (orientation: landscape) {
+    #inicio { flex-direction: row; flex-wrap: wrap; align-content: center; column-gap: calc(30 * var(--u)); padding-top: calc(var(--topo) + 40 * var(--u)); }
+    #inicio .txt { display: flex; flex-direction: column; align-items: center; gap: calc(14 * var(--u)); }
+    #demo { width: auto; height: min(64vh, calc(330 * var(--u))); max-height: none; }
+  }
+  #inicio .txt { display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--u)); }
+
+  /* ---------- fases ---------- */
+  #fases { padding: calc(var(--topo) + 10 * var(--u)) max(calc(14 * var(--u)), var(--dir)) calc(var(--base) + 14 * var(--u)) max(calc(14 * var(--u)), var(--esq));
+    box-sizing: border-box; overflow-y: auto; touch-action: pan-y; }
+  .topo-fases { display: flex; align-items: center; gap: calc(10 * var(--u)); }
+  .topo-fases h2 { margin: 0; font-size: calc(24 * var(--u)); font-weight: 900; color: #fff; text-shadow: 0 calc(3 * var(--u)) 0 var(--roxo); }
+  .mundos { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(18 * var(--u)); padding: calc(14 * var(--u)) 0;
+    width: 100%; max-width: calc(560 * var(--u)); margin: 0 auto; }
+  .mundo { background: rgba(255, 255, 255, .7); border-radius: calc(24 * var(--u)); padding: calc(14 * var(--u)); box-shadow: 0 calc(6 * var(--u)) 0 rgba(49, 46, 129, .12); }
+  .mundo h3 { margin: 0 0 calc(10 * var(--u)); font-size: calc(17 * var(--u)); font-weight: 900; display: flex; align-items: center; gap: calc(8 * var(--u)); }
+  .mundo h3 small { font-size: calc(13 * var(--u)); color: #6366f1; font-weight: 800; }
+  .botoes-fase { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(10 * var(--u)); }
+  .bt-fase { aspect-ratio: 1; border-radius: calc(18 * var(--u)); background: linear-gradient(160deg, #818cf8, #4f46e5); color: #fff;
+    font-size: calc(24 * var(--u)); font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u));
+    box-shadow: 0 calc(5 * var(--u)) 0 #3730a3; position: relative; }
+  .bt-fase:active { transform: translateY(calc(3 * var(--u))); box-shadow: 0 calc(2 * var(--u)) 0 #3730a3; }
+  .bt-fase .est { font-size: calc(11 * var(--u)); letter-spacing: calc(1 * var(--u)); color: rgba(255, 255, 255, .35); }
+  .bt-fase .est b { color: var(--amarelo); font-weight: 400; }
+  .bt-fase.m2 { background: linear-gradient(160deg, #fb923c, #ea580c); box-shadow: 0 calc(5 * var(--u)) 0 #c2410c; }
+  .bt-fase.trancada { background: #cbd5e1; box-shadow: 0 calc(5 * var(--u)) 0 #94a3b8; color: #64748b; font-size: calc(20 * var(--u)); }
+  @media (orientation: landscape) {
+    .mundos { max-width: none; flex-direction: row; align-items: center; }
+    .mundo { flex: 1; }
+  }
+
+  /* ---------- jogo ---------- */
+  #jogo { padding: var(--topo) var(--dir) var(--base) var(--esq); box-sizing: border-box; }
+  .barra { display: flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); flex: none; }
+  .barra .titulo { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
+  .barra .titulo small { font-size: calc(12 * var(--u)); font-weight: 800; color: #6366f1; }
+  .barra .titulo b { font-size: calc(19 * var(--u)); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra .meta { font-size: calc(13 * var(--u)); font-weight: 800; background: rgba(255, 255, 255, .75); border-radius: 999px; padding: calc(6 * var(--u)) calc(12 * var(--u)); white-space: nowrap; }
+  .area { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  .palco { flex: none; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 calc(8 * var(--u)); }
+  #cv { display: block; border-radius: calc(18 * var(--u)); box-shadow: 0 calc(6 * var(--u)) 0 rgba(49, 46, 129, .16), 0 calc(12 * var(--u)) calc(26 * var(--u)) rgba(49, 46, 129, .18); touch-action: none; }
+  .painel { flex: none; display: flex; flex-direction: column; gap: calc(10 * var(--u)); padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)); }
+  .bandeja { display: flex; justify-content: center; gap: calc(10 * var(--u)); min-height: calc(74 * var(--u)); padding: calc(6 * var(--u));
+    background: rgba(255, 255, 255, .6); border-radius: calc(22 * var(--u)); border: calc(2 * var(--u)) dashed #a5b4fc; }
+  .peca { width: calc(74 * var(--u)); height: calc(74 * var(--u)); border-radius: calc(18 * var(--u)); background: #fff; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 calc(4 * var(--u)) 0 #c7d2fe; touch-action: none; position: relative; transition: transform .15s, opacity .2s; }
+  .peca canvas { width: 86%; height: 86%; pointer-events: none; }
+  .peca.usada { opacity: .25; transform: scale(.85); }
+  .peca.puxe { animation: puxe 1.4s ease-in-out infinite; }
+  @keyframes puxe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-6 * var(--u))); } }
+  .bandeja .vazia { align-self: center; font-weight: 800; color: #6366f1; font-size: calc(14 * var(--u)); }
+  .controles { display: flex; justify-content: center; align-items: center; gap: calc(14 * var(--u)); }
+  .ctl { width: calc(56 * var(--u)); height: calc(56 * var(--u)); border-radius: 50%; font-size: calc(26 * var(--u)); font-weight: 900; color: #fff;
+    display: flex; align-items: center; justify-content: center; flex: none; }
+  .ctl:active { transform: translateY(calc(3 * var(--u))); }
+  #bt-dica { background: #fde047; box-shadow: 0 calc(5 * var(--u)) 0 #ca8a04; }
+  #bt-reset { background: #fb923c; box-shadow: 0 calc(5 * var(--u)) 0 #c2410c; }
+  #bt-play { width: calc(96 * var(--u)); border-radius: 999px; background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 calc(5 * var(--u)) 0 #15803d; font-size: calc(30 * var(--u)); }
+  #bt-play.rodando { background: linear-gradient(135deg, #94a3b8, #64748b); box-shadow: 0 calc(5 * var(--u)) 0 #475569; }
+  #bt-reset.pisca { animation: pisca 0.9s ease-in-out infinite; }
+  @keyframes pisca { 50% { transform: scale(1.15); } }
+  @media (orientation: landscape) {
+    .area { flex-direction: row; }
+    .palco { padding: 0 0 calc(8 * var(--u)) calc(8 * var(--u)); }
+    .painel { width: calc(176 * var(--u)); justify-content: center; padding: 0 calc(10 * var(--u)) calc(8 * var(--u)); }
+    .bandeja { flex-wrap: wrap; align-content: center; min-height: 0; }
+    .peca { width: calc(66 * var(--u)); height: calc(66 * var(--u)); }
+    .controles { flex-wrap: wrap; gap: calc(10 * var(--u)); }
+    .ctl { width: calc(50 * var(--u)); height: calc(50 * var(--u)); font-size: calc(22 * var(--u)); }
+    #bt-play { width: calc(150 * var(--u)); order: -1; }
+  }
+
+  .aviso { position: fixed; left: 50%; top: calc(var(--topo) + 64 * var(--u)); transform: translateX(-50%) translateY(calc(-20 * var(--u))); opacity: 0; pointer-events: none;
+    background: #fff; border-radius: 999px; padding: calc(10 * var(--u)) calc(18 * var(--u)); font-weight: 800; font-size: calc(15 * var(--u)); white-space: nowrap;
+    box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(30, 27, 75, .2); transition: .25s; z-index: 20; }
+  .aviso.mostra { opacity: 1; transform: translateX(-50%); }
+
+  .fim { position: fixed; inset: 0; background: rgba(30, 27, 75, .35); display: flex; align-items: center; justify-content: center; z-index: 30; }
+  .cartao { background: #fff; border-radius: calc(28 * var(--u)); padding: calc(22 * var(--u)) calc(26 * var(--u)); text-align: center; min-width: calc(260 * var(--u));
+    box-shadow: 0 calc(10 * var(--u)) 0 rgba(49, 46, 129, .25); animation: pula .5s cubic-bezier(.2, 1.5, .4, 1); }
+  @keyframes pula { from { transform: scale(.6); opacity: 0; } }
+  .cartao h2 { margin: 0; font-size: calc(30 * var(--u)); font-weight: 900; color: var(--roxo); }
+  .cartao .estrelas { font-size: calc(44 * var(--u)); margin: calc(6 * var(--u)) 0; letter-spacing: calc(4 * var(--u)); }
+  .cartao .estrelas span { display: inline-block; filter: grayscale(1) opacity(.3); }
+  .cartao .estrelas span.on { filter: none; animation: brilha .5s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+  .cartao .estrelas span.on:nth-child(2) { animation-delay: .2s; } .cartao .estrelas span.on:nth-child(3) { animation-delay: .4s; }
+  @keyframes brilha { from { transform: scale(0) rotate(-90deg); } }
+  .cartao p { margin: 0 0 calc(14 * var(--u)); font-weight: 700; color: #6366f1; font-size: calc(14 * var(--u)); }
+  .cartao .bts { display: flex; gap: calc(10 * var(--u)); justify-content: center; }
+  .cartao .bts button { padding: calc(12 * var(--u)) calc(18 * var(--u)); border-radius: 999px; font-weight: 900; font-size: calc(17 * var(--u)); }
+  #bt-denovo { background: #ffedd5; color: #c2410c; }
+  #bt-proxima { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 calc(4 * var(--u)) 0 #15803d; }
+</style>
+</head>
+<body>
+
+<section id="inicio" class="tela">
+  <canvas id="demo" width="480" height="360"></canvas>
+  <div class="txt">
+    <h1 class="logo"><span class="eng">⚙️</span> Geringonça <span class="eng b">⚙️</span></h1>
+    <p class="sub">Monte a máquina e leve a bola até o alvo!</p>
+    <button class="grande" id="bt-jogar">Jogar ▶</button>
+  </div>
+</section>
+
+<section id="fases" class="tela oculta">
+  <div class="topo-fases"><button class="pilula" id="bt-inicio">← Início</button><h2>Fases</h2></div>
+  <div class="mundos" id="mundos"></div>
+</section>
+
+<section id="jogo" class="tela oculta">
+  <div class="barra">
+    <button class="pilula" id="bt-fases">← Fases</button>
+    <div class="titulo"><small id="num-fase">Fase 1</small><b id="nome-fase">Rolando</b></div>
+    <div class="meta" id="meta">🎯</div>
+  </div>
+  <div class="area">
+    <div class="palco" id="palco"><canvas id="cv"></canvas></div>
+    <div class="painel">
+      <div class="bandeja" id="bandeja"></div>
+      <div class="controles">
+        <button class="ctl" id="bt-dica" aria-label="Dica">💡</button>
+        <button class="ctl" id="bt-reset" aria-label="Recomeçar">↺</button>
+        <button class="ctl" id="bt-play" aria-label="Ligar a máquina">▶</button>
+      </div>
+    </div>
+  </div>
+  <div class="aviso" id="aviso"></div>
+  <div class="fim oculta" id="fim">
+    <div class="cartao">
+      <h2 id="fim-titulo">Conseguiu! 🎉</h2>
+      <div class="estrelas" id="fim-estrelas"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <p id="fim-texto"></p>
+      <div class="bts"><button id="bt-denovo">↺ De novo</button><button id="bt-proxima">Próxima ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<script src="matter.min.js"></script>
+<script src="fisica.js"></script>
+<script src="fases.js"></script>
+<script src="desenho.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>

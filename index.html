@@ -65,7 +65,7 @@
     background:#fff;border-radius:calc(26 * var(--u));padding:0 calc(10 * var(--u)) calc(14 * var(--u));overflow:hidden;
     box-shadow:0 calc(8 * var(--u)) 0 rgba(30,20,90,.28),0 calc(18 * var(--u)) calc(30 * var(--u)) rgba(30,20,90,.25);
     animation:entra .55s cubic-bezier(.2,1.4,.4,1) backwards;transition:transform .15s}
-  .jogo:nth-child(2){animation-delay:.07s}.jogo:nth-child(3){animation-delay:.14s}.jogo:nth-child(4){animation-delay:.21s}.jogo:nth-child(5){animation-delay:.28s}
+  .jogo:nth-child(2){animation-delay:.07s}.jogo:nth-child(3){animation-delay:.14s}.jogo:nth-child(4){animation-delay:.21s}.jogo:nth-child(5){animation-delay:.28s}.jogo:nth-child(6){animation-delay:.35s}
   @keyframes entra{from{transform:translateY(calc(40 * var(--u))) scale(.8);opacity:0}}
   .jogo:active{transform:translateY(calc(5 * var(--u))) scale(.97)}
   @media (hover:hover){.jogo:hover{transform:translateY(calc(-4 * var(--u))) rotate(-1deg)}}
@@ -84,12 +84,13 @@
   .snake{--cor:#10b981;--cor2:#06b6d4}
   .forca{--cor:#f59e0b;--cor2:#f97316}
   .sudoku{--cor:#22c55e;--cor2:#84cc16}
+  .geringonca{--cor:#6366f1;--cor2:#a855f7}
 
-  /* celular deitado: cabeçalho compacto e 5 cartões numa linha */
+  /* celular deitado: cabeçalho compacto e 6 cartões numa linha */
   @media (orientation:landscape){
     header{margin-bottom:calc(14 * var(--u))}
     h1{font-size:calc(34 * var(--u));margin-top:calc(6 * var(--u))}
-    .grade{--n:5}
+    .grade{--n:6}
   }
   @media (orientation:landscape) and (max-height:500px){
     .ola{display:none}.sub{display:none}h1{margin:0}
@@ -126,6 +127,7 @@
     <a class="jogo campo" href="campo-minado/"><span class="topo"></span><img src="campo-minado/img/icone-180.png" alt=""><b>Campo Minado</b><small>Raspe sem achar bomba</small><span class="bt">Jogar ▶</span></a>
     <a class="jogo snake" href="snake/"><span class="topo"></span><img src="snake/img/icone-180.png" alt=""><b>Snakinho</b><small>Coma e cresça</small><span class="bt">Jogar ▶</span></a>
     <a class="jogo forca" href="forca/"><span class="topo"></span><img src="forca/apple-touch-icon.png" alt=""><b>Jogo da Forca</b><small>Descubra a palavra</small><span class="bt">Jogar ▶</span></a>
+    <a class="jogo geringonca" href="geringonca/"><span class="topo"></span><img src="geringonca/img/icone-180.png" alt=""><b>Geringonça</b><small>Monte a máquina maluca</small><span class="bt">Jogar ▶</span></a>
     <a class="jogo sudoku" href="sudoku/"><span class="topo"></span><img src="sudoku/img/icone-180.png" alt=""><b>Sudoku dos Dinos</b><small>Choque os ovinhos</small><span class="bt">Jogar ▶</span></a>
   </nav>
 </main>
