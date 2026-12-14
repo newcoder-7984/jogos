@@ -94,6 +94,18 @@
   .como{background:#fff;border-radius:16px;padding:14px 18px;max-width:420px;font-size:16px;line-height:1.45}
   .como p{margin:6px 0}
   .como svg{width:26px;height:26px;vertical-align:middle}
+  /* telas grandes (iPad, PC): botões e textos maiores */
+  @media (min-width:700px) and (min-height:700px){
+    .bt{font-size:26px;padding:16px 28px;min-width:300px}
+    .bt.peq,.rodape .bt{font-size:24px;padding:12px 22px}
+    .info{font-size:24px;gap:14px}.vidas{font-size:26px}
+    .chip{font-size:22px;padding:8px 16px}.chip b{font-size:30px}.chip .nm{max-width:200px}
+    .rodada{font-size:24px}.contador{font-size:26px;padding:10px 16px}
+    #recado{font-size:22px}#aviso .caixa{max-width:480px}#aviso h2{font-size:38px}#aviso p{font-size:22px}
+    .grade-fases{grid-template-columns:repeat(5,100px);gap:16px}.fs{height:116px;font-size:36px}.fs .es{font-size:18px}
+    .sub,.como{font-size:20px;max-width:560px}.vitrine{max-width:560px}.vitrine svg{width:72px;height:72px}
+    .nomes{width:440px}.nomes input{font-size:24px}.tamanhos button{font-size:20px}
+  }
 </style>
 </head>
 <body>
@@ -315,7 +327,7 @@ function ajustar() {
   const cs = getComputedStyle(jogo);
   const W = jogo.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 16;
   const H = jogo.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - barra - rod - 16 - 16;
-  const s = Math.max(18, Math.floor(Math.min(W / J.c, H / J.l, 70)));
+  const s = Math.max(18, Math.floor(Math.min(W / J.c, H / J.l, 120)));
   const t = $('tab'); t.style.gridTemplateColumns = `repeat(${J.c},${s}px)`; t.style.gridAutoRows = s + 'px';
   t.style.fontSize = Math.round(s * .62) + 'px';
 }
