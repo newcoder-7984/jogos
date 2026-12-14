@@ -14,6 +14,7 @@
     predio:  { nome: 'Prédio',  hp: 120, dens: 0.002 },
     cristal: { nome: 'Cristal', hp: 200, dens: 0.0018 },
     metal:   { nome: 'Metal',   hp: 260, dens: 0.004 },
+    osso:    { nome: 'Osso',    hp: 150, dens: 0.0016 },
     tnt:     { nome: 'Explosivo', hp: 12, dens: 0.0012 },
   };
 
@@ -25,9 +26,10 @@
     ovao:    { nome: 'Ovão',    alvo: 'predio',  r: 34, dens: 0.006, peso: 1.2 },
     faisca:  { nome: 'Faísca',  alvo: 'metal',   r: 26, dens: 0.010, peso: 1.3 },
     furao:   { nome: 'Furão',   alvo: 'cristal', r: 32, dens: 0.007, peso: 1.2 },
+    roiroi:  { nome: 'Rói-Rói', alvo: 'osso',    r: 32, dens: 0.007, peso: 1.3 },  // criado pelo Bernardo depois
     brasa:   { nome: 'Brasa',   alvo: 'tudo',    r: 40, dens: 0.006, peso: 1.3 },
   };
-  const ORDEM = ['lasca', 'gelinho', 'rocha', 'ovao', 'faisca', 'furao', 'brasa'];
+  const ORDEM = ['lasca', 'gelinho', 'rocha', 'ovao', 'faisca', 'furao', 'roiroi', 'brasa'];
 
   function multiplicador(p, mat) {
     if (mat === 'tnt') return 4;
@@ -284,6 +286,62 @@
           f.e(2300, 140, 54, 'chefe'); f.tnt(2300, 344); f.e(2300, 394, 22, 'capacete');
           f.mov(1700, 300, 100, 100, 0, 160, 230, 'asteroide');
           casinha(f, 2750, 140, 'cristal', 110);
+        } },
+    ] },
+
+    { nome: 'Vale dos Ossos', tema: 'ossos', fases: [
+      { nome: 'Cemitério de dinos', dica: 'Novo amigo! O Rói-Rói, de duas cabeças, quebra ossos.',
+        chars: ['roiroi', 'roiroi', 'roiroi', 'lasca'], mira: 0.5, hpInimigo: 20, largura: 2200,
+        montar(f) {
+          casinha(f, 1350, 0, 'osso', 120, 160);
+          const t = casinha(f, 1650, 0, 'osso', 110); f.b('madeira', 1650, t, 60, 60); f.e(1650, t + 60, 20);
+          f.b('osso', 1900, 0, 30, 140); f.e(1980, 0);
+        } },
+      { nome: 'Costelas gigantes', dica: 'As costelas protegem os Bagunços. Acerte de cima!',
+        chars: ['roiroi', 'roiroi', 'rocha', 'roiroi'], mira: 0.45, hpInimigo: 22, largura: 2300,
+        montar(f) {
+          f.b('osso', 1300, 0, 26, 170); f.b('osso', 1570, 0, 26, 170); f.b('osso', 1435, 170, 320, 22);
+          f.b('osso', 1390, 0, 20, 120); f.b('osso', 1480, 0, 20, 120);
+          f.e(1345, 0, 20); f.e(1525, 0, 20); f.e(1435, 192, 22);
+          casinha(f, 1800, 0, 'pedra', 110);
+        } },
+      { nome: 'Poço de piche', dica: 'Quem cai no piche fica grudado e sai do jogo!',
+        chars: ['roiroi', 'lasca', 'roiroi', 'rocha'], mira: 0.4, hpInimigo: 22, largura: 2300, agua: [[800, 1350]],
+        montar(f) {
+          f.plat(1080, -60, 220, 200, 'osso'); casinha(f, 1080, 140, 'osso', 100, 140);
+          casinha(f, 1550, 0, 'madeira', 120); f.tnt(1660, 0);
+          const t = casinha(f, 1850, 0, 'osso', 120, 170, 'capacete'); f.e(1850, t, 22);
+        } },
+      { nome: 'Fóssil na rocha', dica: 'Osso e pedra juntos: Rói-Rói e Rocha, cada um no seu!',
+        chars: ['roiroi', 'rocha', 'roiroi', 'rocha', 'brasa'], mira: 0.35, hpInimigo: 24, largura: 2300,
+        montar(f) {
+          f.b('pedra', 1250, 0, 40, 180);
+          const t = casinha(f, 1450, 0, 'osso', 120, 170, 'capacete'); casinha(f, 1450, t, 'pedra', 100, 150);
+          casinha(f, 1800, 0, 'pedra', 120, 170, 'capacete'); f.b('osso', 1800, 142, 60, 60); f.e(1800, 202, 20);
+        } },
+      { nome: 'Bombas do vale', dica: 'Bombas em cadeia! Uma explosão pode acender outra.',
+        chars: ['roiroi', 'gelinho', 'roiroi', 'faisca'], mira: 0.3, hpInimigo: 24, largura: 2400,
+        montar(f) {
+          f.tnt(1200, 0); f.tnt(1320, 0); f.b('osso', 1260, 50, 200, 20); f.e(1260, 70, 20);
+          casinha(f, 1550, 0, 'gelo', 110); f.tnt(1660, 0);
+          casinha(f, 1800, 0, 'metal', 110, 150, 'capacete'); f.tnt(1910, 0);
+          casinha(f, 2050, 0, 'osso', 130, 160);
+        } },
+      { nome: 'Torre de crânios', dica: 'Torre bem alta e um elevador de ossos. Paciência!',
+        chars: ['roiroi', 'roiroi', 'ovao', 'rocha', 'brasa'], mira: 0.25, hpInimigo: 26, largura: 2400,
+        montar(f) {
+          f.mov(1350, 200, 160, 22, 0, 140, 230); f.e(1350, 222, 20);
+          predio(f, 1750, 4, [0, 2, 4], { mat: 'osso', laje: 'osso', tipo: 'capacete' });
+          f.tnt(1900, 0);
+        } },
+      { nome: 'Rei Esqueleto', dica: 'O Rei dos Bagunços mora num crânio gigante. Derrube tudo!', chefe: true,
+        chars: ['roiroi', 'rocha', 'brasa', 'roiroi', 'faisca', 'brasa'], mira: 0.2, hpInimigo: 26, largura: 2500, agua: [[900, 1250]],
+        montar(f) {
+          f.plat(1600, 0, 520, 90, 'osso');
+          f.b('osso', 1400, 90, 30, 190); f.b('pedra', 1480, 90, 30, 190); f.b('pedra', 1720, 90, 30, 190); f.b('osso', 1800, 90, 30, 190);
+          f.b('osso', 1432, 280, 84, 24); f.b('metal', 1600, 280, 242, 24); f.b('osso', 1768, 280, 84, 24);
+          f.e(1600, 90, 54, 'chefe'); f.tnt(1540, 304); f.e(1650, 304, 22, 'capacete');
+          casinha(f, 2050, 0, 'osso', 120, 160, 'capacete');
         } },
     ] },
   ];
