@@ -11,7 +11,12 @@
     madeira: { nome: 'Madeira', hp: 70, dens: 0.0012 },
     gelo:    { nome: 'Gelo',    hp: 50, dens: 0.001 },
     pedra:   { nome: 'Pedra',   hp: 170, dens: 0.0028 },
-    predio:  { nome: 'Prédio',  hp: 120, dens: 0.002 },
+    parede:  { nome: 'Parede',  hp: 120, dens: 0.002 },
+    ovo:     { nome: 'Ovo',     hp: 60, dens: 0.0012 },
+    concha:  { nome: 'Concha',  hp: 110, dens: 0.0018 },
+    vidro:   { nome: 'Vidro',   hp: 80, dens: 0.0016 },
+    tijolo:  { nome: 'Tijolo',  hp: 140, dens: 0.0024 },
+    arvore:  { nome: 'Árvore',  hp: 120, dens: 0.0014 },
     cristal: { nome: 'Cristal', hp: 200, dens: 0.0018 },
     metal:   { nome: 'Metal',   hp: 260, dens: 0.004 },
     osso:    { nome: 'Osso',    hp: 150, dens: 0.0016 },
@@ -23,13 +28,18 @@
     lasca:   { nome: 'Lasca',   alvo: 'madeira', r: 30, dens: 0.004, peso: 1.0 },
     gelinho: { nome: 'Gelinho', alvo: 'gelo',    r: 26, dens: 0.004, peso: 0.8 },
     rocha:   { nome: 'Rocha',   alvo: 'pedra',   r: 42, dens: 0.010, peso: 1.6 },
-    ovao:    { nome: 'Ovão',    alvo: 'predio',  r: 34, dens: 0.006, peso: 1.2 },
+    elequitero: { nome: 'Elequitero', alvo: 'parede', r: 34, dens: 0.006, peso: 1.2 }, // substituiu o Ovão
     faisca:  { nome: 'Faísca',  alvo: 'metal',   r: 26, dens: 0.010, peso: 1.3 },
     furao:   { nome: 'Furão',   alvo: 'cristal', r: 32, dens: 0.007, peso: 1.2 },
     roiroi:  { nome: 'Destrói Osso', alvo: 'osso',    r: 32, dens: 0.007, peso: 1.3 },  // criado pelo Bernardo depois
+    queimada: { nome: 'Queimada', alvo: 'concha', r: 34, dens: 0.007, peso: 1.3 },
+    azetouro: { nome: 'Azetouro', alvo: 'vidro',  r: 30, dens: 0.005, peso: 1.0 },
+    bolacha:  { nome: 'Bolacha',  alvo: 'arvore', r: 32, dens: 0.006, peso: 1.2 },
+    ovaldo:   { nome: 'Ovaldo',   alvo: 'ovo',    r: 30, dens: 0.005, peso: 1.1 },
+    ditoquio: { nome: 'Ditóquio', alvo: 'tijolo', r: 34, dens: 0.008, peso: 1.4 },
     brasa:   { nome: 'Brasa',   alvo: 'tudo',    r: 40, dens: 0.006, peso: 1.3 },
   };
-  const ORDEM = ['lasca', 'gelinho', 'rocha', 'ovao', 'faisca', 'furao', 'roiroi', 'brasa'];
+  const ORDEM = ['lasca', 'gelinho', 'rocha', 'elequitero', 'faisca', 'furao', 'roiroi', 'queimada', 'azetouro', 'bolacha', 'ovaldo', 'ditoquio', 'brasa'];
 
   function multiplicador(p, mat) {
     if (mat === 'tnt') return 4;
@@ -39,7 +49,7 @@
 
   // ---------- Construções reutilizáveis ----------
   function predio(f, x, andares, inimigos, opt = {}) {
-    let base = opt.base || 0; const larg = opt.larg || 160, mat = opt.mat || 'predio', laje = opt.laje || mat;
+    let base = opt.base || 0; const larg = opt.larg || 160, mat = opt.mat || 'parede', laje = opt.laje || mat;
     for (let i = 0; i < andares; i++) {
       f.b(mat, x - larg / 2 + 18, base, 28, 100); f.b(mat, x + larg / 2 - 18, base, 28, 100);
       if (inimigos.includes(i)) f.e(x, base, 22, opt.tipo);
@@ -95,8 +105,8 @@
           f.e(1170, 0); f.e(1170, 142);
           f.b('madeira', 1420, 0, 60, 60); f.b('madeira', 1420, 60, 60, 60); f.e(1420, 120);
         } },
-      { nome: 'Cidade dos Bagunços', dica: 'O Ovão é especialista em derrubar prédios.',
-        chars: ['ovao', 'ovao', 'ovao', 'rocha'], mira: 0.6, hpInimigo: 18,
+      { nome: 'Cidade dos Bagunços', dica: 'O Elequitero é especialista em derrubar paredes.',
+        chars: ['elequitero', 'elequitero', 'elequitero', 'rocha'], mira: 0.6, hpInimigo: 18,
         montar(f) { predio(f, 1120, 2, [0, 2]); predio(f, 1400, 3, [1, 3]); } },
       { nome: 'Fortaleza de metal', dica: 'Metal é duro! Só a Faísca quebra metal de verdade.',
         chars: ['faisca', 'faisca', 'faisca', 'brasa'], mira: 0.45, hpInimigo: 20,
@@ -114,7 +124,7 @@
           f.e(1440, 120); f.e(1440, 284);
         } },
       { nome: 'Grande final do vale', dica: 'Todos juntos! Escolha o personagem certo para cada material.',
-        chars: ['gelinho', 'lasca', 'ovao', 'rocha', 'faisca', 'furao', 'brasa'], mira: 0.3, hpInimigo: 24, largura: 2000,
+        chars: ['gelinho', 'lasca', 'elequitero', 'rocha', 'faisca', 'furao', 'brasa'], mira: 0.3, hpInimigo: 24, largura: 2000,
         montar(f) {
           f.b('gelo', 930, 0, 26, 100); f.b('gelo', 1030, 0, 26, 100); f.b('gelo', 980, 100, 140, 22); f.e(980, 0, 20);
           predio(f, 1250, 2, [0, 2]);
@@ -164,7 +174,7 @@
           f.b('pedra', 2150, 0, 40, 200); f.tnt(2080, 0);
         } },
       { nome: 'A frota', dica: 'Três navios! Comece pelo mais perto.',
-        chars: ['lasca', 'rocha', 'gelinho', 'ovao', 'brasa'], mira: 0.35, hpInimigo: 22, largura: 2500, agua: [[700, 5000]],
+        chars: ['lasca', 'rocha', 'gelinho', 'elequitero', 'brasa'], mira: 0.35, hpInimigo: 22, largura: 2500, agua: [[700, 5000]],
         montar(f) {
           let d = navio(f, 1150, 340, false); casinha(f, 1150, d, 'madeira'); f.tnt(1260, d);
           d = navio(f, 1560, 380, false); casinha(f, 1520, d, 'gelo'); f.e(1640, d, 22, 'capacete');
@@ -183,31 +193,31 @@
 
     { nome: 'Cidade Grande', tema: 'cidade', fases: [
       { nome: 'Arranha-céu', dica: 'Prédios altos caem como dominó. Acerte a base!',
-        chars: ['ovao', 'ovao', 'rocha', 'ovao'], mira: 0.5, hpInimigo: 20, largura: 2200,
+        chars: ['elequitero', 'elequitero', 'rocha', 'elequitero'], mira: 0.5, hpInimigo: 20, largura: 2200,
         montar(f) { predio(f, 1500, 4, [0, 2, 4]); predio(f, 1800, 2, [1]); } },
       { nome: 'Trampolim', dica: 'A mola verde devolve o personagem para cima. Dá para quicar!',
-        chars: ['ovao', 'lasca', 'ovao', 'rocha'], mira: 0.5, hpInimigo: 20, largura: 2200,
+        chars: ['elequitero', 'lasca', 'elequitero', 'rocha'], mira: 0.5, hpInimigo: 20, largura: 2200,
         montar(f) {
           f.mola(1150, 0, 160);
           f.b('metal', 1350, 0, 40, 260);
-          casinha(f, 1550, 0, 'predio', 110); predio(f, 1800, 2, [0, 2]);
+          casinha(f, 1550, 0, 'parede', 110); predio(f, 1800, 2, [0, 2]);
         } },
       { nome: 'Elevador', dica: 'A plataforma sobe e desce. Espere a hora certa!',
-        chars: ['ovao', 'ovao', 'lasca', 'brasa'], mira: 0.45, hpInimigo: 22, largura: 2300,
+        chars: ['elequitero', 'elequitero', 'lasca', 'brasa'], mira: 0.45, hpInimigo: 22, largura: 2300,
         montar(f) {
           f.mov(1450, 120, 200, 24, 0, 150, 240);
-          f.b('predio', 1450, 156, 40, 40); f.e(1450, 196, 20);
+          f.b('parede', 1450, 156, 40, 40); f.e(1450, 196, 20);
           predio(f, 1750, 3, [0, 3]); f.tnt(1900, 0);
         } },
       { nome: 'Fogos de artifício', dica: 'Caixas de fogos explodem e derrubam tudo em volta.',
-        chars: ['ovao', 'gelinho', 'ovao', 'faisca'], mira: 0.4, hpInimigo: 22, largura: 2400,
+        chars: ['elequitero', 'gelinho', 'elequitero', 'faisca'], mira: 0.4, hpInimigo: 22, largura: 2400,
         montar(f) {
           const t = predio(f, 1400, 2, [0], { laje: 'gelo' }); f.tnt(1400, t);
           predio(f, 1700, 3, [1, 3]); f.tnt(1700, 0);
           casinha(f, 2000, 0, 'metal', 110, 150, 'capacete'); f.tnt(2000, 132);
         } },
       { nome: 'Obras', dica: 'Bagunços de capacete aguentam mais pancada.',
-        chars: ['faisca', 'ovao', 'rocha', 'faisca', 'brasa'], mira: 0.35, hpInimigo: 22, largura: 2400,
+        chars: ['faisca', 'elequitero', 'rocha', 'faisca', 'brasa'], mira: 0.35, hpInimigo: 22, largura: 2400,
         montar(f) {
           f.b('metal', 1300, 0, 26, 220); f.b('metal', 1500, 0, 26, 220); f.b('metal', 1400, 220, 260, 22);
           f.e(1400, 0, 22, 'capacete'); f.e(1400, 242, 22, 'capacete');
@@ -215,14 +225,14 @@
           predio(f, 1900, 3, [0, 2], { tipo: 'capacete' });
         } },
       { nome: 'Duas torres', dica: 'As torres estão longe. Arraste a tela ou use a lupa para ver tudo.',
-        chars: ['ovao', 'ovao', 'rocha', 'faisca', 'brasa'], mira: 0.3, hpInimigo: 24, largura: 2400,
+        chars: ['elequitero', 'elequitero', 'rocha', 'faisca', 'brasa'], mira: 0.3, hpInimigo: 24, largura: 2400,
         montar(f) {
           predio(f, 1300, 4, [1, 4]);
           f.mov(1640, 300, 120, 90, 0, 140, 200, 'asteroide');
           predio(f, 2000, 5, [0, 3, 5], { larg: 180 }); f.tnt(2140, 0);
         } },
       { nome: 'Prefeito Bagunço', dica: 'O chefe da cidade está no topo da torre de metal.', chefe: true,
-        chars: ['faisca', 'ovao', 'brasa', 'faisca', 'rocha', 'brasa'], mira: 0.25, hpInimigo: 26, largura: 2800,
+        chars: ['faisca', 'elequitero', 'brasa', 'faisca', 'rocha', 'brasa'], mira: 0.25, hpInimigo: 26, largura: 2800,
         montar(f) {
           predio(f, 1500, 3, [0, 2]);
           f.mola(1800, 0, 140);
@@ -328,7 +338,7 @@
           casinha(f, 2050, 0, 'osso', 130, 160);
         } },
       { nome: 'Torre de crânios', dica: 'Torre bem alta e um elevador de ossos. Paciência!',
-        chars: ['roiroi', 'roiroi', 'ovao', 'rocha', 'brasa'], mira: 0.25, hpInimigo: 26, largura: 2400,
+        chars: ['roiroi', 'roiroi', 'elequitero', 'rocha', 'brasa'], mira: 0.25, hpInimigo: 26, largura: 2400,
         montar(f) {
           f.mov(1350, 200, 160, 22, 0, 140, 230); f.e(1350, 222, 20);
           predio(f, 1750, 4, [0, 2, 4], { mat: 'osso', laje: 'osso', tipo: 'capacete' });
@@ -342,6 +352,174 @@
           f.b('osso', 1432, 280, 84, 24); f.b('metal', 1600, 280, 242, 24); f.b('osso', 1768, 280, 84, 24);
           f.e(1600, 90, 54, 'chefe'); f.tnt(1540, 304); f.e(1650, 304, 22, 'capacete');
           casinha(f, 2050, 0, 'osso', 120, 160, 'capacete');
+        } },
+    ] },
+
+    { nome: 'Mundo das Águas', tema: 'oceano', fases: [
+      { nome: 'Praia das conchas', dica: 'Novos amigos! A Queimada quebra conchas. Cuidado com o Pegasosdo!',
+        chars: ['queimada', 'queimada', 'queimada', 'lasca'], mira: 0.5, hpInimigo: 20, largura: 2200,
+        montar(f) {
+          casinha(f, 1300, 0, 'concha', 120, 160);
+          const t = casinha(f, 1600, 0, 'concha', 110); f.b('concha', 1600, t, 60, 60); f.e(1600, t + 60, 20);
+          f.b('madeira', 1850, 0, 30, 120); f.e(1930, 0);
+        } },
+      { nome: 'Aquário de vidro', dica: 'O Azetouro quebra vidro. Vidro é frágil, mas só para ele!',
+        chars: ['azetouro', 'azetouro', 'azetouro', 'queimada'], mira: 0.45, hpInimigo: 22, largura: 2200,
+        montar(f) {
+          casinha(f, 1250, 0, 'vidro', 120, 160);
+          predio(f, 1550, 2, [0, 2], { mat: 'vidro' });
+          casinha(f, 1850, 0, 'concha', 110);
+        } },
+      { nome: 'Correnteza', dica: 'A correnteza do mar empurra o personagem, como o vento.',
+        chars: ['queimada', 'azetouro', 'queimada', 'azetouro'], mira: 0.4, hpInimigo: 22, largura: 2400, agua: [[750, 1250]], vento: 0.03,
+        montar(f) {
+          f.plat(1000, -60, 200, 180, 'coral'); casinha(f, 1000, 120, 'vidro', 100, 140);
+          casinha(f, 1500, 0, 'concha', 120, 160);
+          const t = casinha(f, 1820, 0, 'vidro', 110); f.e(1820, t, 22);
+        } },
+      { nome: 'Recife de coral', dica: 'Minas do mar explodem! Acerte uma perto do Pegasosdo.',
+        chars: ['azetouro', 'queimada', 'rocha', 'azetouro'], mira: 0.35, hpInimigo: 24, largura: 2400,
+        montar(f) {
+          f.tnt(1150, 0); f.tnt(1210, 0); f.b('vidro', 1180, 50, 140, 20); f.e(1180, 70, 20);
+          f.plat(1400, 0, 240, 160, 'coral'); casinha(f, 1400, 160, 'concha', 110, 170, 'capacete');
+          const t = casinha(f, 1750, 0, 'vidro', 120, 170); casinha(f, 1750, t, 'pedra', 90, 130);
+          f.tnt(1900, 0);
+        } },
+      { nome: 'Correnteza contra', dica: 'Agora a correnteza vem contra. Puxe mais forte!',
+        chars: ['queimada', 'azetouro', 'faisca', 'queimada', 'brasa'], mira: 0.3, hpInimigo: 24, largura: 2300, agua: [[800, 1200]], vento: -0.025,
+        montar(f) {
+          f.b('metal', 1330, 0, 40, 160);
+          const t = casinha(f, 1550, 0, 'concha', 120, 170, 'capacete'); casinha(f, 1550, t, 'vidro', 100, 150);
+          casinha(f, 1780, 0, 'metal', 110, 150); f.tnt(1890, 0);
+        } },
+      { nome: 'Navio afundado', dica: 'Um navio velho cheio de vidro e conchas. Quem cai no mar sai do jogo!',
+        chars: ['azetouro', 'queimada', 'azetouro', 'rocha', 'brasa'], mira: 0.25, hpInimigo: 26, largura: 2400, agua: [[700, 5000]],
+        montar(f) {
+          const d = navio(f, 1500, 700, false);
+          casinha(f, 1290, d, 'vidro', 110, 150, 'capacete'); f.tnt(1420, d);
+          const t = casinha(f, 1570, d, 'concha', 120, 160); f.e(1570, t, 22);
+          predio(f, 1710, 2, [0, 2], { mat: 'vidro', larg: 150 });
+        } },
+      { nome: 'Pegasosdo do Mar', dica: 'O Pegasosdo mora no palácio de coral. Derrube tudo!', chefe: true,
+        chars: ['queimada', 'azetouro', 'brasa', 'queimada', 'azetouro', 'brasa'], mira: 0.2, hpInimigo: 26, largura: 2500, agua: [[800, 1150]],
+        montar(f) {
+          f.plat(1550, 0, 500, 90, 'coral');
+          f.b('concha', 1350, 90, 30, 190); f.b('vidro', 1430, 90, 30, 190); f.b('vidro', 1670, 90, 30, 190); f.b('concha', 1750, 90, 30, 190);
+          f.b('concha', 1382, 280, 84, 24); f.b('vidro', 1550, 280, 242, 24); f.b('concha', 1718, 280, 84, 24);
+          f.e(1550, 90, 54, 'chefe'); f.tnt(1490, 304); f.e(1600, 304, 22, 'capacete');
+          casinha(f, 2000, 0, 'vidro', 120, 160, 'capacete');
+        } },
+    ] },
+
+    { nome: 'Floresta', tema: 'floresta', fases: [
+      { nome: 'Bosque', dica: 'A Bolacha come árvores! Ela atravessa os troncos.',
+        chars: ['bolacha', 'bolacha', 'bolacha', 'lasca'], mira: 0.5, hpInimigo: 22, largura: 2200,
+        montar(f) {
+          casinha(f, 1300, 0, 'arvore', 130, 160);
+          f.b('arvore', 1500, 0, 34, 200);
+          const t = casinha(f, 1700, 0, 'arvore', 120, 160); f.b('madeira', 1700, t, 60, 60); f.e(1700, t + 60, 20);
+        } },
+      { nome: 'Ninhos', dica: 'O Ovaldo quebra ovos. Os ovos protegem o Pegasosdo!',
+        chars: ['ovaldo', 'ovaldo', 'ovaldo', 'bolacha'], mira: 0.45, hpInimigo: 22, largura: 2200,
+        montar(f) {
+          f.b('ovo', 1190, 0, 44, 56); f.b('ovo', 1310, 0, 44, 56); f.b('arvore', 1250, 56, 180, 22); f.e(1250, 0, 20);
+          f.b('ovo', 1250, 78, 44, 56); f.e(1250, 134, 20);
+          casinha(f, 1600, 0, 'arvore', 140, 180); f.b('ovo', 1540, 162, 40, 50); f.b('ovo', 1660, 162, 40, 50); f.e(1600, 162, 20);
+          f.b('ovo', 1900, 0, 50, 64); f.b('ovo', 1900, 64, 50, 64); f.e(1900, 128, 20);
+        } },
+      { nome: 'Cogumelo pula-pula', dica: 'O cogumelo é um trampolim. Dá para quicar por cima da árvore!',
+        chars: ['bolacha', 'ovaldo', 'bolacha', 'ovaldo'], mira: 0.4, hpInimigo: 24, largura: 2300,
+        montar(f) {
+          f.mola(1100, 0, 160);
+          f.b('arvore', 1300, 0, 40, 280);
+          casinha(f, 1500, 0, 'ovo', 110);
+          const t = casinha(f, 1800, 0, 'arvore', 120, 160); f.b('ovo', 1800, t, 50, 60); f.e(1800, t + 60, 20);
+        } },
+      { nome: 'Casa na árvore', dica: 'Colmeias explodem! Use as abelhas a seu favor.',
+        chars: ['bolacha', 'ovaldo', 'rocha', 'bolacha', 'brasa'], mira: 0.35, hpInimigo: 24, largura: 2400,
+        montar(f) {
+          const t = casinha(f, 1400, 0, 'arvore', 150, 170, 'capacete'); casinha(f, 1400, t, 'ovo', 90, 140);
+          f.tnt(1560, 0); f.tnt(1620, 0);
+          const t2 = casinha(f, 1850, 0, 'pedra', 110, 150); casinha(f, 1850, t2, 'arvore', 100, 140);
+        } },
+      { nome: 'Folha que sobe', dica: 'A folha gigante sobe e desce. Espere a hora certa!',
+        chars: ['ovaldo', 'bolacha', 'ovaldo', 'faisca'], mira: 0.3, hpInimigo: 24, largura: 2400,
+        montar(f) {
+          f.mov(1300, 180, 180, 22, 0, 130, 230, 'folha'); f.e(1300, 202, 20);
+          casinha(f, 1650, 0, 'metal', 110, 150, 'capacete'); f.b('ovo', 1650, 132, 50, 60); f.e(1650, 192, 20);
+          predio(f, 1950, 2, [0, 2], { mat: 'arvore', laje: 'arvore', larg: 150 });
+        } },
+      { nome: 'Floresta fechada', dica: 'Muitas árvores e ovos. Escolha bem quem lançar!',
+        chars: ['bolacha', 'ovaldo', 'bolacha', 'ovaldo', 'brasa'], mira: 0.25, hpInimigo: 26, largura: 2400,
+        montar(f) {
+          f.mola(1050, 0, 140);
+          predio(f, 1350, 3, [0, 3], { mat: 'arvore', laje: 'arvore', tipo: 'capacete' }); f.tnt(1500, 0);
+          const t = casinha(f, 1750, 0, 'ovo', 120, 160, 'capacete'); f.b('arvore', 1750, t, 60, 60); f.e(1750, t + 60, 20);
+          f.b('arvore', 1950, 0, 34, 220); f.e(2030, 0);
+        } },
+      { nome: 'Pegasosdo da Floresta', dica: 'O Pegasosdo se escondeu no tronco gigante!', chefe: true,
+        chars: ['bolacha', 'ovaldo', 'brasa', 'bolacha', 'ovaldo', 'brasa'], mira: 0.2, hpInimigo: 28, largura: 2500,
+        montar(f) {
+          f.plat(1600, 0, 520, 90, 'tronco');
+          f.b('arvore', 1400, 90, 30, 190); f.b('ovo', 1480, 90, 30, 190); f.b('ovo', 1720, 90, 30, 190); f.b('arvore', 1800, 90, 30, 190);
+          f.b('arvore', 1432, 280, 84, 24); f.b('arvore', 1600, 280, 242, 24); f.b('arvore', 1768, 280, 84, 24);
+          f.e(1600, 90, 54, 'chefe'); f.tnt(1540, 304); f.e(1650, 304, 22, 'capacete');
+          casinha(f, 2050, 0, 'ovo', 120, 160, 'capacete');
+        } },
+    ] },
+
+    { nome: 'Vale do Fogo', tema: 'fogo', fases: [
+      { nome: 'Casa de tijolos', dica: 'O Ditóquio quebra tijolos com a boca quadrada!',
+        chars: ['ditoquio', 'ditoquio', 'ditoquio', 'lasca'], mira: 0.5, hpInimigo: 22, largura: 2200,
+        montar(f) {
+          casinha(f, 1300, 0, 'tijolo', 120, 160);
+          const t = casinha(f, 1600, 0, 'tijolo', 110); f.b('tijolo', 1600, t, 60, 60); f.e(1600, t + 60, 20);
+          f.b('madeira', 1850, 0, 30, 120); f.e(1930, 0);
+        } },
+      { nome: 'Muralha', dica: 'Paredes são com o Elequitero. Tijolos, com o Ditóquio.',
+        chars: ['elequitero', 'elequitero', 'ditoquio', 'elequitero'], mira: 0.45, hpInimigo: 24, largura: 2300,
+        montar(f) {
+          f.b('parede', 1150, 0, 40, 200);
+          predio(f, 1450, 3, [0, 3]);
+          casinha(f, 1800, 0, 'tijolo', 110, 150);
+        } },
+      { nome: 'Rio de lava', dica: 'Quem cai na lava sai do jogo!',
+        chars: ['ditoquio', 'elequitero', 'ditoquio', 'elequitero'], mira: 0.4, hpInimigo: 24, largura: 2300, agua: [[750, 1250]],
+        montar(f) {
+          f.plat(1000, -60, 220, 200, 'basalto'); casinha(f, 1000, 140, 'tijolo', 100, 140);
+          predio(f, 1500, 2, [0, 2]);
+          const t = casinha(f, 1800, 0, 'tijolo', 120, 160, 'capacete'); f.e(1800, t, 22);
+        } },
+      { nome: 'Vulcão', dica: 'Barris de fogo explodem em cadeia!',
+        chars: ['elequitero', 'ditoquio', 'rocha', 'ditoquio'], mira: 0.35, hpInimigo: 26, largura: 2400,
+        montar(f) {
+          f.tnt(1150, 0); f.tnt(1210, 0); f.b('tijolo', 1180, 50, 140, 20); f.e(1180, 70, 20);
+          const t = predio(f, 1450, 2, [0], { tipo: 'capacete' }); f.tnt(1450, t);
+          casinha(f, 1750, 0, 'tijolo', 120, 170, 'capacete'); f.tnt(1860, 0);
+          casinha(f, 2000, 0, 'pedra', 100, 140);
+        } },
+      { nome: 'Pedras flutuantes', dica: 'Uma pedra de lava sobe e desce no caminho. Passe pelo buraco!',
+        chars: ['ditoquio', 'elequitero', 'faisca', 'ditoquio', 'brasa'], mira: 0.3, hpInimigo: 26, largura: 2400, agua: [[800, 1200]],
+        montar(f) {
+          f.mov(1000, 220, 110, 110, 0, 150, 220, 'lava');
+          casinha(f, 1450, 0, 'metal', 110, 150, 'capacete'); f.b('tijolo', 1450, 132, 60, 60); f.e(1450, 192, 20);
+          predio(f, 1800, 3, [1, 3], { mat: 'tijolo', laje: 'parede' });
+        } },
+      { nome: 'Fortaleza de fogo', dica: 'Torre alta de tijolos e paredes. Comece pela base!',
+        chars: ['elequitero', 'ditoquio', 'elequitero', 'ditoquio', 'brasa'], mira: 0.25, hpInimigo: 28, largura: 2400, agua: [[800, 1100]],
+        montar(f) {
+          predio(f, 1350, 4, [0, 2, 4], { mat: 'tijolo', laje: 'parede', tipo: 'capacete' }); f.tnt(1480, 0);
+          const t = casinha(f, 1750, 0, 'parede', 130, 170, 'capacete'); casinha(f, 1750, t, 'tijolo', 100, 140);
+          f.tnt(1900, 0);
+        } },
+      { nome: 'Pegasosdo de Fogo', dica: 'A última batalha! O Pegasosdo está no castelo do vulcão.', chefe: true,
+        chars: ['ditoquio', 'elequitero', 'brasa', 'ditoquio', 'elequitero', 'brasa', 'rocha'], mira: 0.2, hpInimigo: 28, largura: 2500, agua: [[850, 1250]],
+        montar(f) {
+          f.plat(1600, 0, 520, 90, 'basalto');
+          f.b('tijolo', 1400, 90, 30, 190); f.b('parede', 1480, 90, 30, 190); f.b('parede', 1720, 90, 30, 190); f.b('tijolo', 1800, 90, 30, 190);
+          f.b('tijolo', 1432, 280, 84, 24); f.b('metal', 1600, 280, 242, 24); f.b('tijolo', 1768, 280, 84, 24);
+          f.e(1600, 90, 58, 'chefe'); f.tnt(1540, 304); f.e(1650, 304, 22, 'capacete');
+          casinha(f, 2050, 0, 'parede', 120, 160, 'capacete'); f.tnt(2160, 0);
         } },
     ] },
   ];
