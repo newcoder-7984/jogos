@@ -96,6 +96,85 @@
         ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.45, r * 0.28, r * 0.16, -0.6, 0, 7); ctx.fill();
         break;
       }
+      case 'basquete': {
+        const r = 0.42 * C;
+        ctx.rotate(o.roda || 0);
+        ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#3b1d0a'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-r * 1.05, 0, r * 0.75, -0.9, 0.9); ctx.stroke();
+        ctx.beginPath(); ctx.arc(r * 1.05, 0, r * 0.75, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+        ctx.rotate(-(o.roda || 0));
+        ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.45, r * 0.25, r * 0.14, -0.6, 0, 7); ctx.fill();
+        break;
+      }
+      case 'boliche': {
+        const r = 0.4 * C;
+        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 2, 0, 0, r);
+        g.addColorStop(0, '#6366f1'); g.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+        ctx.rotate(o.roda || 0);
+        ctx.fillStyle = '#0b0a24';
+        for (const [hx, hy] of [[-4, -5], [3, -6], [0, 2]]) { ctx.beginPath(); ctx.arc(hx, hy, 2.4, 0, 7); ctx.fill(); }
+        break;
+      }
+      case 'balao': {
+        const r = 0.4 * C;
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, r + 2);
+        ctx.quadraticCurveTo(5, r + 10, -2, r + 18); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.88, r, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-3, r); ctx.lineTo(3, r); ctx.lineTo(0, r + 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.2, r * 0.3, -0.4, 0, 7); ctx.fill();
+        break;
+      }
+      case 'esteira': {
+        const w = 3 * C, h = 0.36 * C, dir = (p.a || 0) === 180 ? -1 : 1;
+        ctx.rotate(-(ang || 0));
+        ctx.fillStyle = '#334155'; rr(ctx, -w / 2, -h / 2, w, h, h / 2); ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(-w / 2 + h / 2 + i * (w - h) / 4, 0, h * 0.3, 0, 7); ctx.fill(); }
+        // setinhas: andam quando a esteira está ligada
+        const anda = o.ligada && o.ligado ? ((o.t || 0) * 40 * dir) % 24 : 0;
+        ctx.save(); rr(ctx, -w / 2, -h / 2, w, h, h / 2); ctx.clip();
+        ctx.strokeStyle = o.ligada ? '#facc15' : '#64748b'; ctx.lineWidth = 2;
+        for (let x0 = -w / 2 - 24; x0 < w / 2 + 24; x0 += 24) {
+          const xx = x0 + anda; ctx.beginPath(); ctx.moveTo(xx - 3 * dir, -h / 2 + 1); ctx.lineTo(xx + 3 * dir, -h / 2 + 3.5); ctx.lineTo(xx - 3 * dir, -h / 2 + 6); ctx.stroke();
+        }
+        ctx.restore();
+        break;
+      }
+      case 'hamster': {
+        const r = 0.52 * C;
+        ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(-6, r * 0.2); ctx.lineTo(-14, r + 1); ctx.lineTo(14, r + 1); ctx.lineTo(6, r * 0.2); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.rotate((o.t || 0) * (o.ligado ? 6 : 0.4));
+        ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke();
+        ctx.lineWidth = 1.5; for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r, 0); ctx.stroke(); }
+        ctx.restore();
+        // o hamster correndo no fundo da roda
+        const pas = o.ligado ? Math.sin((o.t || 0) * 30) * 1.5 : 0;
+        ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.ellipse(0, r * 0.45, 9, 6, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(7, r * 0.35, 4.5, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(5, r * 0.18, 2, 0, 7); ctx.fill();
+        ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.arc(9, r * 0.32, 1, 0, 7); ctx.fill();
+        ctx.fillStyle = '#92400e'; ctx.fillRect(-6 + pas, r * 0.45 + 4, 2.5, 3); ctx.fillRect(4 - pas, r * 0.45 + 4, 2.5, 3);
+        break;
+      }
+      case 'aro': {
+        const v = p.vira ? -1 : 1;
+        // tabela
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+        rr(ctx, v * 0.8 * C - 0.13 * C, -1.65 * C, 0.26 * C, 1.9 * C, 4); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.strokeRect(v * 0.8 * C - 0.07 * C, -0.75 * C, 0.14 * C, 0.6 * C);
+        // rede
+        ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.5;
+        const topo = [-0.62, -0.31, 0, 0.31, 0.62].map(k => k * C), base = [-0.36, -0.18, 0, 0.18, 0.36].map(k => k * C);
+        for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(topo[i], 0); ctx.lineTo(base[i], 0.8 * C); ctx.stroke(); }
+        for (const yy of [0.27, 0.54]) { const k = 1 - yy * 0.55; ctx.beginPath(); ctx.moveTo(-0.62 * C * k, yy * C); ctx.lineTo(0.62 * C * k, yy * C); ctx.stroke(); }
+        // aro
+        ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-0.66 * C, 0); ctx.lineTo(v * 0.74 * C, 0); ctx.stroke();
+        break;
+      }
       case 'biscoito': {
         const r = 0.36 * C;
         ctx.rotate(o.roda || 0);
@@ -220,6 +299,8 @@
       case 'bigorna': return [0.55 * C, 0.35 * C];
       case 'gangorra': return [2 * C, 0.2 * C];
       case 'ventilador': return [0.45 * C, 0.45 * C];
+      case 'esteira': return [1.5 * C, 0.18 * C];
+      case 'hamster': return [0.55 * C, 0.55 * C];
       default: return [0.4 * C, 0.4 * C];
     }
   }
@@ -230,18 +311,18 @@
     fundo(ctx, o.grade);
     // canos primeiro (atrás de tudo)
     for (const it of s.itens) if (it.p.cano) cano(ctx, it.p);
-    const ordem = { bloco: 0, cesta: 1, cachorro: 1, estrela: 2, rampa: 3, trampolim: 3, gangorra: 3, ventilador: 3, caixa: 4, bigorna: 4, biscoito: 5, bola: 5 };
+    const ordem = { bloco: 0, cesta: 1, cachorro: 1, estrela: 2, rampa: 3, trampolim: 3, gangorra: 3, ventilador: 3, esteira: 3, hamster: 3, aro: 1, balao: 4, boliche: 5, basquete: 5, caixa: 4, bigorna: 4, biscoito: 5, bola: 5 };
     const itens = s.itens.slice().sort((a, b) => (ordem[a.p.t] || 0) - (ordem[b.p.t] || 0));
     for (const it of itens) {
       const p = it.p, b = it.corpos[0];
       if (p === o.escondida) continue;
       if (p.t === 'estrela') { peca(ctx, p, p.x * C, p.y * C, 0, { t: o.t, pegou: s.pegouEstrela }); continue; }
       if (p.t === 'cachorro') { peca(ctx, p, p.x * C, p.y * C, 0, { t: o.t, ganhou: s.ganhou }); continue; }
-      if (p.t === 'cesta') { peca(ctx, p, p.x * C, p.y * C, 0, {}); continue; }
+      if (p.t === 'cesta' || p.t === 'aro') { peca(ctx, p, p.x * C, p.y * C, 0, {}); continue; }
       let roda = 0;
-      if (p.t === 'bola' || p.t === 'biscoito') { roda = (b.position.x - p.x * C) / (p.t === 'bola' ? 16 : 14.4); }
+      if (['bola', 'biscoito', 'basquete', 'boliche'].includes(p.t)) { roda = (b.position.x - p.x * C) / 16; }
       const solta = !!p.solta;
-      peca(ctx, p, b.position.x, b.position.y, b.angle, { solta, roda, t: o.t, ligado: o.ligado, mola: p.t === 'trampolim' && o.molaAte > (o.t || 0) });
+      peca(ctx, p, b.position.x, b.position.y, b.angle, { solta, roda, t: o.t, ligado: o.ligado, ligada: b.esteira && b.esteira.ligada, mola: p.t === 'trampolim' && o.molaAte > (o.t || 0) });
       if (solta && o.grade) {
         const [hw, hh] = meia(p);
         ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
@@ -252,7 +333,7 @@
     // setinha em cima do alvo enquanto monta
     if (o.grade && s.alvo) {
       const a = s.alvo.p, by = Math.sin((o.t || 0) * 4) * 4;
-      const ty = (a.t === 'cesta' ? a.y - 1.25 : a.y - 0.85) * C - 14 + by;
+      const ty = (a.t === 'cesta' ? a.y - 1.25 : a.t === 'aro' ? a.y - 0.25 : a.y - 0.85) * C - 14 + by;
       ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(a.x * C - 9, ty - 10); ctx.lineTo(a.x * C + 9, ty - 10); ctx.lineTo(a.x * C, ty); ctx.closePath(); ctx.fill();
     }
   }

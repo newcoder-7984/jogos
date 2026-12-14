@@ -46,8 +46,13 @@
   $('#bt-inicio').onclick = () => mostra('inicio');
   $('#bt-fases').onclick = () => { modo = 'editar'; mostra('fases'); };
 
-  const MUNDOS = { 1: ['Mundo 1', 'Rampas e molas', '🛝'], 2: ['Mundo 2', 'Gangorras e pesos', '⚖️'], 3: ['Mundo 3', 'Ventania', '🌬️'], 4: ['Mundo 4', 'Desafios', '🏆'] };
-  function liberada(i) { return i === 0 || (salvo.estrelas[i - 1] || 0) > 0; }
+  const MUNDOS = { 1: ['Mundo 1', 'Rampas e molas', '🛝'], 2: ['Mundo 2', 'Gangorras e pesos', '⚖️'], 3: ['Mundo 3', 'Ventania', '🌬️'], 4: ['Mundo 4', 'Desafios', '🏆'], 5: ['Mundo 5', 'Oficina maluca', '🏀'] };
+  function liberada(i) {
+    if (i === 0 || (salvo.estrelas[i - 1] || 0) > 0) return true;
+    // os mundos 3, 4 e 5 abrem juntos quando o Mundo 2 termina
+    const ini = FASES.findIndex(f => f.mundo === FASES[i].mundo), fim2 = FASES.map(f => f.mundo).lastIndexOf(2);
+    return FASES[i].mundo >= 3 && ini === i && (salvo.estrelas[fim2] || 0) > 0;
+  }
   function montaFases() {
     const box = $('#mundos'); box.innerHTML = '';
     for (const m of Object.keys(MUNDOS)) {
@@ -79,9 +84,9 @@
     atual = i; fase = FASES[i]; colocadas = []; modo = 'editar'; sim = null; usouDica = false; dica = null; confete = [];
     $('#num-fase').textContent = `Fase ${i + 1} de ${FASES.length}`;
     $('#nome-fase').textContent = fase.nome;
-    const alvo = fase.cena.find(p => p.t === 'cesta' || p.t === 'cachorro');
-    const obj = fase.cena.find(p => p.obj) || fase.cena.find(p => p.t === 'bola' || p.t === 'biscoito');
-    $('#meta').textContent = `${obj && obj.t === 'biscoito' ? '🍪' : '⚽'} → ${alvo && alvo.t === 'cachorro' ? '🐶' : '🧺'}`;
+    const alvo = fase.cena.find(p => ['cesta', 'cachorro', 'aro'].includes(p.t));
+    const obj = fase.cena.find(p => p.obj) || fase.cena.find(p => ['bola', 'biscoito', 'basquete'].includes(p.t));
+    $('#meta').textContent = obj && obj.t === 'basquete' ? '🏀 → cesta' : `${obj && obj.t === 'biscoito' ? '🍪' : '⚽'} → ${alvo && alvo.t === 'cachorro' ? '🐶' : '🧺'}`;
     $('#fim').classList.add('oculta');
     montaBandeja(); refaz(); mostra('jogo'); atualizaBotoes();
     if (fase.sobra) setTimeout(() => aviso('Desafio: nem todas as peças são necessárias! 🤔'), 400);

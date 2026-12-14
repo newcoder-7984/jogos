@@ -76,6 +76,12 @@
     .mundos { max-width: none; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: calc(12 * var(--u)); }
   }
 
+  @media (orientation: landscape) and (max-height: 500px) {
+    .bt-fase { aspect-ratio: auto; height: calc(44 * var(--u)); font-size: calc(20 * var(--u)); }
+    .mundo { padding: calc(8 * var(--u)) calc(12 * var(--u)); } .mundo h3 { margin-bottom: calc(6 * var(--u)); }
+    .mundos { gap: calc(8 * var(--u)); padding: calc(8 * var(--u)) 0; }
+  }
+
   /* ---------- jogo ---------- */
   #jogo { padding: var(--topo) var(--dir) var(--base) var(--esq); box-sizing: border-box; }
   .barra { display: flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); flex: none; }
