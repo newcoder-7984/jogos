@@ -9,6 +9,8 @@
 <meta name="theme-color" content="#8fd3f4">
 <link rel="icon" href="img/brasa.svg">
 <link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Bicudos Bravos</title>
 <style>
   *{box-sizing:border-box}
@@ -596,6 +598,7 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
