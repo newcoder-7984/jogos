@@ -26,7 +26,7 @@
     ovao:    { nome: 'Ovão',    alvo: 'predio',  r: 34, dens: 0.006, peso: 1.2 },
     faisca:  { nome: 'Faísca',  alvo: 'metal',   r: 26, dens: 0.010, peso: 1.3 },
     furao:   { nome: 'Furão',   alvo: 'cristal', r: 32, dens: 0.007, peso: 1.2 },
-    roiroi:  { nome: 'Rói-Rói', alvo: 'osso',    r: 32, dens: 0.007, peso: 1.3 },  // criado pelo Bernardo depois
+    roiroi:  { nome: 'Destrói Osso', alvo: 'osso',    r: 32, dens: 0.007, peso: 1.3 },  // criado pelo Bernardo depois
     brasa:   { nome: 'Brasa',   alvo: 'tudo',    r: 40, dens: 0.006, peso: 1.3 },
   };
   const ORDEM = ['lasca', 'gelinho', 'rocha', 'ovao', 'faisca', 'furao', 'roiroi', 'brasa'];
@@ -290,7 +290,7 @@
     ] },
 
     { nome: 'Vale dos Ossos', tema: 'ossos', fases: [
-      { nome: 'Cemitério de dinos', dica: 'Novo amigo! O Rói-Rói, de duas cabeças, quebra ossos.',
+      { nome: 'Cemitério de dinos', dica: 'Novo amigo! O Destrói Osso, de duas cabeças, quebra ossos.',
         chars: ['roiroi', 'roiroi', 'roiroi', 'lasca'], mira: 0.5, hpInimigo: 20, largura: 2200,
         montar(f) {
           casinha(f, 1350, 0, 'osso', 120, 160);
@@ -312,7 +312,7 @@
           casinha(f, 1550, 0, 'madeira', 120); f.tnt(1660, 0);
           const t = casinha(f, 1850, 0, 'osso', 120, 170, 'capacete'); f.e(1850, t, 22);
         } },
-      { nome: 'Fóssil na rocha', dica: 'Osso e pedra juntos: Rói-Rói e Rocha, cada um no seu!',
+      { nome: 'Fóssil na rocha', dica: 'Osso e pedra juntos: Destrói Osso e Rocha, cada um no seu!',
         chars: ['roiroi', 'rocha', 'roiroi', 'rocha', 'brasa'], mira: 0.35, hpInimigo: 24, largura: 2300,
         montar(f) {
           f.b('pedra', 1250, 0, 40, 180);
