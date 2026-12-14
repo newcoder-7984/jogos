@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7ec8f0">
+<title>Estilingue</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#7ec8f0;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,sans-serif}
+  canvas{display:block;width:100vw;height:100vh;height:100dvh}
+  #girar{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#7ec8f0;color:#fff;font-size:24px;text-align:center;z-index:9}
+  #girar div{font-size:64px;animation:g 1.5s infinite}
+  @keyframes g{50%{transform:rotate(90deg)}}
+  @media (orientation:portrait) and (max-width:900px){#girar{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="girar"><div>📱</div>Gire o celular</div>
+<script>
+// Esqueleto: mundo fixo 1600x900, escalado para qualquer tela (celular, iPad, PC).
+const W=1600,H=900,GROUND=800,G=1400;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let sc=1,ox=0,oy=0;
+function resize(){
+  const d=window.devicePixelRatio||1;
+  cv.width=innerWidth*d;cv.height=innerHeight*d;
+  sc=Math.min(cv.width/W,cv.height/H);
+  ox=(cv.width-W*sc)/2;oy=(cv.height-H*sc)/2;
+}
+addEventListener('resize',resize);resize();
+
+const SLING={x:260,y:620},MAXPULL=150,POWER=9;
+let ball,targets,dragging=false,shots,msg='';
+function reset(){
+  ball={x:SLING.x,y:SLING.y,vx:0,vy:0,r:28,flying:false};
+  targets=[{x:1200,y:GROUND-60,w:60,h:120,hit:false},{x:1320,y:GROUND-60,w:60,h:120,hit:false},{x:1260,y:GROUND-180,w:180,h:40,hit:false}];
+  shots=3;msg='';
+}
+reset();
+
+function toWorld(e){const d=window.devicePixelRatio||1;return{x:(e.clientX*d-ox)/sc,y:(e.clientY*d-oy)/sc};}
+cv.addEventListener('pointerdown',e=>{
+  const p=toWorld(e);
+  if(msg){reset();return;}
+  if(!ball.flying&&Math.hypot(p.x-ball.x,p.y-ball.y)<90){dragging=true;cv.setPointerCapture(e.pointerId);}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const p=toWorld(e);let dx=p.x-SLING.x,dy=p.y-SLING.y;const L=Math.hypot(dx,dy);
+  if(L>MAXPULL){dx*=MAXPULL/L;dy*=MAXPULL/L;}
+  ball.x=SLING.x+dx;ball.y=SLING.y+dy;
+});
+cv.addEventListener('pointerup',()=>{
+  if(!dragging)return;dragging=false;
+  const dx=SLING.x-ball.x,dy=SLING.y-ball.y;
+  if(Math.hypot(dx,dy)<15){ball.x=SLING.x;ball.y=SLING.y;return;}
+  ball.vx=dx*POWER;ball.vy=dy*POWER;ball.flying=true;shots--;
+});
+
+function step(dt){
+  if(!ball.flying)return;
+  ball.vy+=G*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+  if(ball.y>GROUND-ball.r){ball.y=GROUND-ball.r;ball.vy*=-0.4;ball.vx*=0.7;}
+  for(const t of targets){
+    if(!t.hit&&ball.x+ball.r>t.x-t.w/2&&ball.x-ball.r<t.x+t.w/2&&ball.y+ball.r>t.y-t.h/2&&ball.y-ball.r<t.y+t.h/2)t.hit=true;
+  }
+  const parado=Math.abs(ball.vx)<20&&ball.y>=GROUND-ball.r-1;
+  if(parado||ball.x>W+100||ball.x<-100){
+    if(targets.every(t=>t.hit))msg='Fase completa! Toque para jogar de novo';
+    else if(shots<=0)msg='Acabaram os tiros. Toque para tentar de novo';
+    else{ball={x:SLING.x,y:SLING.y,vx:0,vy:0,r:28,flying:false};}
+  }
+}
+
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#7ec8f0';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(sc,0,0,sc,ox,oy);
+  ctx.fillStyle='#6cbf4a';ctx.fillRect(-2000,GROUND,W+4000,400);
+  // estilingue
+  ctx.strokeStyle='#7a4a21';ctx.lineWidth=18;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(SLING.x,GROUND);ctx.lineTo(SLING.x,SLING.y+40);ctx.lineTo(SLING.x-30,SLING.y-20);
+  ctx.moveTo(SLING.x,SLING.y+40);ctx.lineTo(SLING.x+30,SLING.y-20);ctx.stroke();
+  if(dragging){
+    ctx.strokeStyle='#3b2410';ctx.lineWidth=6;ctx.beginPath();
+    ctx.moveTo(SLING.x-30,SLING.y-20);ctx.lineTo(ball.x,ball.y);ctx.lineTo(SLING.x+30,SLING.y-20);ctx.stroke();
+    // trajetória prevista
+    let x=ball.x,y=ball.y,vx=(SLING.x-ball.x)*POWER,vy=(SLING.y-ball.y)*POWER;
+    ctx.fillStyle='rgba(255,255,255,.9)';
+    for(let i=0;i<30;i++){const dt=0.06;vy+=G*dt;x+=vx*dt;y+=vy*dt;if(y>GROUND)break;
+      ctx.beginPath();ctx.arc(x,y,Math.max(3,9-i*0.2),0,7);ctx.fill();}
+  }
+  // alvos
+  for(const t of targets){ctx.fillStyle=t.hit?'rgba(160,110,60,.3)':'#c98b4f';ctx.fillRect(t.x-t.w/2,t.y-t.h/2,t.w,t.h);}
+  // personagem (placeholder até os desenhos do Daniel)
+  ctx.fillStyle='#e94b3c';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x+9,ball.y-8,8,0,7);ctx.fill();
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(ball.x+11,ball.y-8,4,0,7);ctx.fill();
+  // HUD
+  ctx.fillStyle='#fff';ctx.font='bold 44px system-ui';ctx.textAlign='left';ctx.fillText('Tiros: '+shots,40,70);
+  if(msg){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,H/2-70,W,120);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(msg,W/2,H/2);}
+}
+
+let last=performance.now();
+function loop(t){const dt=Math.min(0.033,(t-last)/1000);last=t;step(dt);draw();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
