@@ -12,6 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Bicudos Bravos</title>
+<link rel="stylesheet" href="../comum/telas.css">
+<script src="../comum/telas.js"></script>
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:#8fd3f4;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Chalkboard SE","Comic Sans MS","Marker Felt",system-ui,sans-serif;color:#24323f}
@@ -54,7 +56,7 @@
   #girar{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#8fd3f4;color:#fff;font-size:26px;text-align:center;z-index:9;text-shadow:0 2px 0 #2d6e9a}
   #girar div{font-size:72px;animation:g 1.6s infinite}
   @keyframes g{50%{transform:rotate(90deg)}}
-  @media (orientation:portrait) and (max-width:900px){#girar{display:flex}}
+  @media (orientation:portrait) and (max-width:599px){#girar{display:flex}} /* só no celular; no iPad dá para jogar em pé */
   #fim{background:rgba(20,40,60,.6)}
   #fimEstrelas{font-size:min(14vw,17vh);gap:.1em}
   #fimEstrelas i{animation:pop .5s backwards}
@@ -136,9 +138,10 @@ let sb = 1, dpr = 1;
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-  sb = Math.min(cv.width / 1600, cv.height / H);
+  // deitado: mostra 1600 de largura do mundo; em pé (iPad): 1100, e a câmera acompanha
+  sb = Math.min(cv.width / (innerWidth > innerHeight ? 1600 : 1100), cv.height / H);
 }
-addEventListener('resize', resize); resize();
+Telas.aoMudar(resize);
 const cam = { x: 0, z: 1, ax: 0, az: 1, manual: 0, intro: 0, volta: 0, lupa: false };
 const escala = () => sb * cam.z;
 const visW = () => cv.width / escala();
@@ -564,7 +567,10 @@ function desenhar(dt) {
   // avisos
   for (const a of avisos) {
     a.t += dt; ctx.globalAlpha = Math.max(0, Math.min(1, a.t * 4, (a.dur - a.t) * 2));
-    textoContorno(a.txt, hw / 2 + 60, a.y, a.tam);
+    // diminui o texto se não couber na tela (iPad em pé)
+    ctx.font = fonte(a.tam); const larg = ctx.measureText(a.txt).width, cabe = hw - 60;
+    const tam = larg > cabe ? Math.floor(a.tam * cabe / larg) : a.tam;
+    textoContorno(a.txt, Math.min(hw / 2 + 60, hw - 24 - Math.min(larg, cabe) / 2), a.y, tam);
   }
   ctx.globalAlpha = 1;
   avisos = avisos.filter(a => a.t < a.dur);

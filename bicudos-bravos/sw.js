@@ -1,7 +1,7 @@
 // Guarda o jogo no aparelho para abrir rápido e funcionar sem internet.
 // Ao publicar mudanças, aumente a VERSAO para os aparelhos baixarem a nova.
-const VERSAO = 'bicudos-v3';
-const ARQUIVOS = ['./', 'index.html', 'nucleo.js', 'matter.min.js', 'manifest.webmanifest',
+const VERSAO = 'bicudos-v4';
+const ARQUIVOS = ['./', 'index.html', 'nucleo.js', 'matter.min.js', 'manifest.webmanifest', '../comum/telas.css', '../comum/telas.js',
   'img/lasca.svg', 'img/gelinho.svg', 'img/rocha.svg', 'img/ovao.svg', 'img/faisca.svg', 'img/furao.svg', 'img/brasa.svg', 'img/bagunco.svg',
   'img/icone-180.png', 'img/icone-192.png', 'img/icone-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS))); self.skipWaiting(); });

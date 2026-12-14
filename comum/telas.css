@@ -1,0 +1,23 @@
+/* Regras de tela comuns a todos os jogos: celular (prioridade) e iPad, em pé e deitado.
+   Uso: <link rel="stylesheet" href="../comum/telas.css"> ANTES do <style> do jogo.
+
+   --u é a "unidade do jogo": vale 1px no celular e cresce até --umax no iPad.
+   Escreva tamanhos como calc(20 * var(--u)) em vez de 20px: no celular fica igual,
+   no iPad tudo cresce junto (casas, botões, textos).
+   O jogo pode trocar o tamanho de referência (--bw x --bh = o espaço que o layout
+   precisa no celular) para cada orientação, se o layout dele for diferente. */
+:root {
+  --bw: 400;  --bh: 720;   /* referência em pé */
+  --umax: 2.2px;
+  --u: clamp(1px, min(100vw / var(--bw), 100vh / var(--bh)), var(--umax));
+  --topo: env(safe-area-inset-top, 0px);
+  --base: env(safe-area-inset-bottom, 0px);
+  --esq: env(safe-area-inset-left, 0px);
+  --dir: env(safe-area-inset-right, 0px);
+}
+@media (orientation: landscape) {
+  :root { --bw: 720; --bh: 400; }   /* referência deitado */
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { -webkit-tap-highlight-color: transparent; }
+button, a, [role=button] { touch-action: manipulation; }
